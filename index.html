@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>梦幻成团排位工坊 · 浪姐/披哥/综艺万能自组成团神器</title>
+<style>
+  :root {
+    --bg: #110d1b;
+    --panel: #1a1528;
+    --panel2: #241d36;
+    --border: rgba(255, 255, 255, 0.11);
+    --text: #f7f4ff;
+    --muted: #b0a8c8;
+    --gold: #ffd782;
+    --accent: #ff4d8d;
+    --accent2: #9b6bff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(255, 77, 141, 0.18), transparent 36%),
+      radial-gradient(circle at 86% 16%, rgba(155, 107, 255, 0.20), transparent 38%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 18px 16px 52px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px;
+    background: rgba(26, 21, 40, 0.90); backdrop-filter: blur(10px);
+    border: 1.5px solid var(--border); border-radius: 22px;
+    padding: 14px 22px; box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+    background: linear-gradient(135deg, #ff4d8d, #ffb84d);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; box-shadow: 0 6px 18px rgba(255,77,141,0.38);
+  }
+  h1 { margin: 0; font-size: 20px; letter-spacing: 0.4px; }
+  .subtitle { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .badge {
+    font-size: 11.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,215,130,0.12); border: 1px solid rgba(255,215,130,0.35); color: var(--gold);
+  }
+  .badge.rose {
+    background: rgba(255,77,141,0.14); border-color: rgba(255,77,141,0.38); color: #ff8fb8;
+  }
+  .unlock-pill {
+    display: none; font-size: 11.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+    background: rgba(32,201,151,0.16); color: #63e6be; border: 1px solid rgba(99,230,190,0.45);
+  }
+
+  .grid { display: grid; grid-template-columns: 430px 1fr; gap: 20px; align-items: start; }
+  .panel {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 24px;
+    padding: 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.30);
+  }
+  .sec-title {
+    font-size: 14px; font-weight: 800; margin: 0 0 10px;
+    display: flex; align-items: center; gap: 8px; color: #fff;
+  }
+  .num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: linear-gradient(135deg, #ff4d8d, #ffb84d);
+    color: #180d1d; font-size: 12px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  /* 舞台预设主题 2x2 */
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .theme-btn {
+    padding: 10px 11px; border-radius: 14px; border: 1.5px solid var(--border);
+    background: var(--panel2); color: var(--text); text-align: left; cursor: pointer;
+    transition: all 0.16s; position: relative; overflow: hidden;
+  }
+  .theme-btn:hover { border-color: rgba(255,215,130,0.5); }
+  .theme-btn.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(255,215,130,0.22), 0 8px 20px rgba(0,0,0,0.3);
+  }
+  .tb-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+  .tb-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .tb-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* 人数选择 */
+  .size-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .size-btn {
+    padding: 9px 4px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--panel2); color: var(--muted); font-size: 13px; font-weight: 800;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .size-btn.active {
+    background: linear-gradient(135deg, rgba(255,77,141,0.28), rgba(255,184,77,0.24));
+    border-color: var(--gold); color: #fff;
+  }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+  .field { margin-bottom: 9px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .field input[type="text"] {
+    width: 100%; padding: 9px 11px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: #130f20;
+    color: #fff; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .field input[type="text"]:focus { border-color: var(--gold); }
+
+  /* 当前选中成员快捷编辑卡（手机/电脑都能一键操作！） */
+  .editor-card {
+    background: linear-gradient(160deg, rgba(255,77,141,0.10), rgba(155,107,255,0.10));
+    border: 1.5px solid rgba(255,215,130,0.32); border-radius: 18px; padding: 13px;
+  }
+  .ed-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .ed-slot-pill {
+    font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 999px;
+    background: linear-gradient(135deg, #ffd782, #ff9f43); color: #221308;
+  }
+  .ed-nav { display: flex; gap: 5px; }
+  .mini-btn {
+    padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.08); color: #fff; font-size: 12px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .mini-btn:hover { background: rgba(255,255,255,0.16); }
+  .mini-btn.gold { background: rgba(255,215,130,0.18); border-color: rgba(255,215,130,0.5); color: var(--gold); }
+
+  .ed-body { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .ed-avatar-btn {
+    width: 78px; height: 92px; border-radius: 14px; flex-shrink: 0;
+    border: 2px dashed rgba(255,215,130,0.55); background: #140f22;
+    overflow: hidden; cursor: pointer; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ed-avatar-btn img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .ed-avatar-hint {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 3px 2px;
+    background: rgba(0,0,0,0.68); font-size: 10px; font-weight: 800; color: var(--gold); text-align: center;
+  }
+  .ed-fields { flex: 1; min-width: 0; }
+  .role-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .role-chip {
+    padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: var(--muted); font-size: 11px; font-weight: 700;
+    cursor: pointer;
+  }
+  .role-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* 成员快速切换胶囊条 */
+  .member-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+  }
+  .m-tab {
+    padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .m-tab.active { border-color: var(--gold); background: rgba(255,215,130,0.16); color: #fff; }
+  .m-tab.is-c { color: var(--gold); }
+
+  /* 按钮 */
+  .btn-primary {
+    width: 100%; padding: 13px 16px; border: none; border-radius: 15px;
+    background: linear-gradient(135deg, #ff4d8d 0%, #ffb84d 100%);
+    color: #1c0b16; font-size: 14.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(255,77,141,0.34); transition: transform 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .btn-sub {
+    padding: 10px 8px; border-radius: 13px; border: 1.5px solid rgba(255,215,130,0.38);
+    background: rgba(255,215,130,0.10); color: var(--gold); font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-sub.purple {
+    border-color: rgba(155,107,255,0.45); background: rgba(155,107,255,0.14); color: #d8c7ff;
+  }
+  .status-msg { margin-top: 9px; font-size: 12.5px; font-weight: 700; color: #63e6be; text-align: center; min-height: 18px; }
+
+  /* 右侧实时成团夜舞台预览区 */
+  .stage-shell {
+    border-radius: 22px; overflow: hidden; position: relative;
+    border: 2px solid rgba(255,215,130,0.28);
+    box-shadow: 0 22px 50px rgba(0,0,0,0.50);
+    padding: 18px 16px 20px;
+    transition: background 0.3s;
+  }
+  .stage-beams {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+  .beam {
+    position: absolute; top: -20%; width: 34%; height: 140%;
+    background: linear-gradient(180deg, rgba(255,215,130,0.18) 0%, transparent 72%);
+    transform-origin: top center; filter: blur(6px);
+  }
+  .beam.b1 { left: 6%; transform: rotate(-16deg); }
+  .beam.b2 { right: 6%; transform: rotate(16deg); }
+
+  .stage-topbar {
+    position: relative; z-index: 2;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .st-tip { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,0.80); }
+  .btn-reveal {
+    padding: 7px 13px; border-radius: 999px; border: 1.5px solid rgba(255,215,130,0.65);
+    background: rgba(255,215,130,0.16); color: var(--gold);
+    font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    transition: transform 0.15s;
+  }
+  .btn-reveal:hover { transform: scale(1.03); background: rgba(255,215,130,0.26); }
+
+  .stage-header { position: relative; z-index: 2; text-align: center; margin-bottom: 16px; }
+  .st-season {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.6px;
+    padding: 4px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25);
+    margin-bottom: 7px;
+  }
+  .st-group {
+    font-size: 28px; font-weight: 900; letter-spacing: 2px; margin: 0;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.45);
+  }
+  .st-slogan { font-size: 12.5px; opacity: 0.88; margin-top: 5px; letter-spacing: 0.6px; }
+
+  /* 舞台排位布局：C位独占顶层焦点 + 下排自动对称网格 */
+  .stage-rows { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .stage-row {
+    display: flex; justify-content: center; flex-wrap: nowrap; gap: 10px; width: 100%;
+  }
+
+  .member-card {
+    position: relative; border-radius: 16px; padding: 8px 7px 9px;
+    background: rgba(255,255,255,0.10); backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255,255,255,0.22);
+    text-align: center; cursor: pointer;
+    transition: transform 0.22s, border-color 0.2s, opacity 0.35s, box-shadow 0.2s;
+    flex: 1 1 0; max-width: 138px; min-width: 0;
+  }
+  .member-card:hover { transform: translateY(-3px); border-color: rgba(255,215,130,0.75); }
+  .member-card.selected {
+    border-color: #ffd782;
+    box-shadow: 0 0 0 2.5px rgba(255,215,130,0.45), 0 12px 26px rgba(0,0,0,0.42);
+  }
+  .member-card.is-center {
+    max-width: 172px; padding: 10px 10px 11px;
+    background: linear-gradient(170deg, rgba(255,215,130,0.24), rgba(255,77,141,0.16));
+    border: 2px solid rgba(255,215,130,0.85);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .member-card.reveal-hidden { opacity: 0.08; transform: scale(0.84) translateY(14px); filter: blur(4px); }
+  .member-card.reveal-pop { animation: debutPop 0.55s cubic-bezier(.22,1.32,.36,1) forwards; }
+  @keyframes debutPop {
+    0% { opacity: 0; transform: scale(0.75) translateY(18px); }
+    60% { opacity: 1; transform: scale(1.06) translateY(-4px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .mc-rank {
+    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+    background: #1b142a; border: 1px solid rgba(255,255,255,0.35); color: #fff;
+    white-space: nowrap;
+  }
+  .member-card.is-center .mc-rank {
+    background: linear-gradient(135deg, #ffe28a, #ff9f43); color: #241305; border: none;
+    font-size: 11px; padding: 2px 11px;
+  }
+
+  .mc-photo {
+    width: 100%; aspect-ratio: 3 / 3.5; border-radius: 12px; overflow: hidden;
+    margin-top: 4px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.22);
+  }
+  .mc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+  .mc-monogram {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+  }
+  .mc-mono-ch { font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,0.35); }
+  .member-card.is-center .mc-mono-ch { font-size: 36px; }
+  .mc-mono-tip { font-size: 9.5px; font-weight: 700; opacity: 0.78; padding: 2px 6px; border-radius: 999px; background: rgba(0,0,0,0.28); }
+
+  .mc-name {
+    font-size: 13px; font-weight: 900; margin-top: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .member-card.is-center .mc-name { font-size: 15px; color: #fff7d6; }
+  .mc-role {
+    display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 800;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.92);
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .stage-footer {
+    position: relative; z-index: 2; margin-top: 16px; padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; opacity: 0.78;
+  }
+
+  .guide-card {
+    margin-top: 14px; background: rgba(255,215,130,0.07); border: 1px solid rgba(255,215,130,0.22);
+    border-radius: 16px; padding: 12px 14px; font-size: 12px; line-height: 1.7; color: #d7cee8;
+  }
+
+  /* 解锁弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(8, 6, 16, 0.72);
+    backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+    z-index: 9999; padding: 16px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 410px; background: #1d172e; border: 2px solid rgba(255,215,130,0.45);
+    border-radius: 24px; padding: 24px 20px 20px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .modal-input {
+    width: 100%; padding: 13px; border-radius: 14px; border: 2px solid rgba(255,215,130,0.35);
+    background: #120e1e; color: #fff; font-size: 16px; font-weight: 800;
+    text-align: center; letter-spacing: 1.2px; text-transform: uppercase; outline: none; margin: 12px 0 8px;
+  }
+  .modal-input:focus { border-color: var(--gold); }
+  .modal-err { color: #ff6b81; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 10px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns button { flex: 1; padding: 12px; border-radius: 14px; font-weight: 800; cursor: pointer; }
+  .m-cancel { border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: var(--muted); }
+  .m-ok { flex: 2 !important; border: none; background: linear-gradient(135deg, #ff4d8d, #ffb84d); color: #1c0b16; font-size: 14.5px; }
+
+  .mobile-bar { display: none; }
+
+  @media (max-width: 920px) {
+    body { padding: 10px 10px 92px; }
+    header { padding: 11px 13px; border-radius: 18px; margin-bottom: 12px; }
+    .brand-icon { width: 36px; height: 36px; font-size: 18px; }
+    h1 { font-size: 16px; }
+    .subtitle { font-size: 11.5px; }
+    .grid { display: flex; flex-direction: column; gap: 13px; }
+    .panel-preview { order: -1; }
+    .panel { padding: 13px; border-radius: 20px; width: 100%; }
+    .stage-shell { padding: 13px 10px 15px; }
+    .st-group { font-size: 22px; }
+    .stage-row { gap: 6px; }
+    .member-card { padding: 6px 4px 7px; border-radius: 12px; }
+    .member-card.is-center { max-width: 138px; padding: 8px 7px 9px; }
+    .mc-name { font-size: 11.5px; }
+    .mc-role { font-size: 9px; padding: 1px 5px; }
+    .mc-mono-ch { font-size: 22px; }
+    .desktop-actions { display: none; }
+    .mobile-bar {
+      display: flex; gap: 7px; position: fixed; left: 0; right: 0; bottom: 0;
+      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(20, 15, 32, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); z-index: 900;
+    }
+    .mb-btn {
+      flex: 0 0 auto; padding: 11px 11px; border-radius: 13px;
+      border: 1px solid rgba(255,215,130,0.42); background: rgba(255,215,130,0.12);
+      color: var(--gold); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .mb-main {
+      flex: 1; padding: 11px 10px; border-radius: 13px; border: none;
+      background: linear-gradient(135deg, #ff4d8d, #ffb84d); color: #1c0b16;
+      font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+  }
+  @media (max-width: 480px) {
+    .field-row { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">👑</div>
+      <div>
+        <h1>梦幻成团排位工坊 · 万能自组成团神器</h1>
+        <p class="subtitle">浪姐 / 披哥 / 侦探综艺 / 男女团自组 · 手机点卡片直接换图改 C 位 · 一键生成成团夜舞台海报 & 揭晓动画</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">3 / 5 / 7 / 9 人团</span>
+      <span class="badge rose">4 套综艺舞台</span>
+      <span class="unlock-pill" id="unlockBadge">✓ 已解锁无水印 + 壁纸</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- 左侧控制台 -->
+    <div class="panel panel-controls">
+      <div class="sec-title"><span class="num">1</span> 选综艺舞台皮肤</div>
+      <div class="theme-grid" id="themeGrid"></div>
+
+      <div class="divider"></div>
+      <div class="sec-title"><span class="num">2</span> 成团人数 & 团名宣言</div>
+      <div class="size-row" id="sizeRow" style="margin-bottom:10px;"></div>
+      <div class="field-row">
+        <div class="field">
+          <label>团名（支持中英文）</label>
+          <input type="text" id="inGroupName" value="星光乘风团" maxlength="16">
+        </div>
+        <div class="field">
+          <label>节目 / 赛季小标</label>
+          <input type="text" id="inSeason" value="2026 乘风破浪成团夜" maxlength="20">
+        </div>
+      </div>
+      <div class="field">
+        <label>成团宣言 / 口号</label>
+        <input type="text" id="inSlogan" value="顶峰相见 · 每一束光都由你我亲自定义" maxlength="28">
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec-title"><span class="num">3</span> 编辑团员（点右边舞台卡片也能切！）</div>
+      <div class="member-tabs" id="memberTabs"></div>
+
+      <div class="editor-card" id="editorCard">
+        <div class="ed-head">
+          <span class="ed-slot-pill" id="edSlotPill">👑 NO.1 · C位担当</span>
+          <div class="ed-nav">
+            <button class="mini-btn gold" id="btnMakeCenter" title="一键与当前 C 位互换">👑 设为C位</button>
+            <button class="mini-btn" id="btnMoveLeft" title="往前移一位">⬅</button>
+            <button class="mini-btn" id="btnMoveRight" title="往后移一位">➡</button>
+          </div>
+        </div>
+        <div class="ed-body">
+          <div class="ed-avatar-btn" id="btnUploadPhoto" title="点击上传照片">
+            <input type="file" id="fileAvatar" accept="image/*" style="display:none;">
+            <img id="edPreviewImg" style="display:none;" alt="">
+            <div id="edPreviewMono" style="text-align:center;">
+              <div id="edMonoChar" style="font-size:26px;font-weight:900;">星</div>
+              <div style="font-size:10px;color:var(--muted);">点我传照片</div>
+            </div>
+            <div class="ed-avatar-hint" id="edPhotoHint">📷 换照片</div>
+          </div>
+          <div class="ed-fields">
+            <div class="field" style="margin-bottom:7px;">
+              <label>成员昵称 / 姓名</label>
+              <input type="text" id="edName" maxlength="10" placeholder="输入成员名字">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>团内担当（可手填或点下方标签）</label>
+              <input type="text" id="edRole" maxlength="10" placeholder="如：C位 / 大主唱">
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div class="role-chips" id="roleChips"></div>
+          <button class="mini-btn" id="btnClearPhoto" style="display:none;flex-shrink:0;">清照片</button>
+        </div>
+      </div>
+
+      <div class="desktop-actions" style="margin-top:14px;">
+        <button class="btn-primary" id="btnExportPoster">
+          <span id="btnPosterTxt">📸 导出 3:4 成团夜海报（免费体验）</span>
+        </button>
+        <div class="btn-row2">
+          <button class="btn-sub" id="btnExportClean">🔓 无水印高清 3:4 海报</button>
+          <button class="btn-sub purple" id="btnExportWall">📱 9:16 手机应援壁纸</button>
+        </div>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+    <!-- 右侧实时成团夜舞台 -->
+    <div class="panel panel-preview">
+      <div class="stage-shell" id="stageShell">
+        <div class="stage-beams"><div class="beam b1"></div><div class="beam b2"></div></div>
+        <div class="stage-topbar">
+          <span class="st-tip">✨ 点击任意成员卡即可改名 / 传照片 / 换 C 位</span>
+          <button class="btn-reveal" id="btnReveal">🎬 揭晓动画</button>
+        </div>
+        <div class="stage-header">
+          <div class="st-season" id="stSeason">2026 乘风破浪成团夜</div>
+          <h2 class="st-group" id="stGroup">星光乘风团</h2>
+          <div class="st-slogan" id="stSlogan">顶峰相见 · 每一束光都由你我亲自定义</div>
+        </div>
+        <div class="stage-rows" id="stageRows"></div>
+        <div class="stage-footer">
+          <span id="stFooterLeft">★ 梦幻成团排位工坊 · 自由定制你的理想团</span>
+          <span id="stCountBadge">7 人成团</span>
+        </div>
+      </div>
+
+      <div class="guide-card">
+        <b>🔥 小红书爆款玩法指南（手机/电脑都能 1 分钟出图）：</b><br>
+        · <b>自组理想团晒图</b>：选好「浪姐 / 披哥 / 侦探 / 星河」舞台，点卡片直接从相册选图、一键设 C 位，导出 3:4 高清海报发帖求同担投票！<br>
+        · <b>录屏发成团揭晓视频</b>：点舞台右上角 <b>「🎬 揭晓动画」</b>，所有成员按成团夜顺序逐一聚光灯闪亮登场，手机录屏配 BGM 秒变热帖！
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 手机吸底操作栏 -->
+<div class="mobile-bar">
+  <button class="mb-btn" id="btnMobReveal">🎬 揭晓</button>
+  <button class="mb-btn" id="btnMobWall" style="border-color:rgba(155,107,255,0.5);background:rgba(155,107,255,0.16);color:#dfd0ff;">📱 壁纸</button>
+  <button class="mb-main" id="btnMobPoster"><span id="btnMobPosterTxt">📸 存成团海报</span></button>
+</div>
+
+<!-- 解锁弹窗 -->
+<div class="modal-mask" id="unlockModal">
+  <div class="modal-card">
+    <div style="font-size:36px;">👑</div>
+    <h3 style="margin:6px 0 8px;font-size:19px;color:#fff;">输入专属兑换码 · 解锁全套无水印</h3>
+    <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.6;">
+      排位、传照片、播揭晓动画和带标体验海报全部免费试玩！<br>
+      输入订单兑换码一次解锁，即可<b>永久无限次导出无水印 3:4 成团夜超清海报 + 9:16 手机应援壁纸</b> ✨
+    </p>
+    <input class="modal-input" id="keyInput" placeholder="例如：DEBUT-XXXX-XXXX" maxlength="20" autocomplete="off">
+    <div class="modal-err" id="keyErr"></div>
+    <div class="modal-btns">
+      <button class="m-cancel" id="btnModalCancel">先再玩玩</button>
+      <button class="m-ok" id="btnModalOk">验证并立即导出</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY_SALT = "DreamDebutMaker2026#StageV1!";
+const VALID_HASH_PACK = "a612f4f6daa484d264cd24b8bc2cccf808e62c66499f3f936f783ba0ded59bd10c8fce806158a9489d86ca22f2622e50342cc07c35af99a2429983d532dd4516c63076e7ef39ab3f5ee132acff5869b13873c21ebd36e284961865e6c05b1b85ac54a49972badd6011044c74ddcb6f3c84d0fcbf40f55c3a01ef4c9ae7b7757c83609d7ccea1e15cada27d29a5c7a55c3845318b75560da54df79f138d0e6c2f6e61eca720b47b3b335d94a966009b793bab8764755382f2039d47e92d2186e89f124ed56e8a74aff5f4294f521cc6b8d6329594fb819f8b3693e25f1d0464d5eb2f9ed839d59a2dc97ea63e391b4f602e3466d84749f30fe9f6e639517ded110fac24f744440d51ccfb3a6a2c540f4e21ff1255d8c54fecdc4a25e0afd28535257e9b506ce388a9dadb549d219373ae2623680a60a3a22982bba28929887741ddb98c043e9d8adefff3d3afc3ab874e06eb31044b52a0c93613486648b93ec56d7b0950b4c893d360ac49cd4fed99e4ba5aeefdae644b9d3caff6aa10579931f5e8f0b2d7356e79d1045a77e602300d7a7ac8758dd84bdb7427b8ff5ab6d70559a8ce7462390b21c8ea25a12461a453a2d6067922b0f289751aeff663002a5b726b254212f8a86a09088f34c16a694258ddbd3855678c33d94885c42ba2c6dc43bf9873e45e8f58c3144223470cca245e90d5d6b5d44aa1a1af121fcf400a496851bd9b81bfa1b715b5612ba2b877d067d216a40bb36a805e61e1436eb11520d5eb937304d9f6803bd23c32d8b6c458e98ecead8f6266d0fe990052530bbe002abc49809c31977ea46d1151475355ab72fc6436f384b9d19a6c4b06d94808f02146df66a30108e049c1f338b41cc9cd4f647b011ac2617aedcf0e6d0f2f548061fdbe5fe079752b68eec6f64cca9042e44a94ca0e0602394d61d61d45f29faa6cd427454e8e7314b174a85ca8a996cbba39b71e7071b6ccf8b77e08f5f0b5d985b3fec08cb8baf3511ba24d78b02174ce6ef650957f5df5e1e9188c9e8225e7ce7df05f4d6bbbfe7d2890675df33287433c0b6ffaff9e2906eb9f53b061d4678ccd30834389d0d8d8e020ba11ec185f60df39ddec03a234206f46fb55fb9ef18069c9112a16ef62b84adc84435a3c06571c6059a5f7b80ca5e0bc0d44d69fe2c7e590a1fa42a30e6367381b6ebcad15a4390f3875ec5fd17df739d9774c90439b00aba5066b5da3da05fc0eb8b024d4372d21eadf5a2fdfde562d410be560d83e77773c8c0fe78032e2bc764beb231be51feb7313fb52ab796e0e974074504cb6ced186c4d73d37c11f333edb34fb2697ae30f8cc8edbeaae7562c0b64ee353ebdf69682911d5bfc0fd68587414f43736bf1074c7a677a58a0ad2acc88f8f8ed1f4c2bd8dba69f298c55ecbdad542e60250282936c9d7fb00e8aa5c14620273e5ae849ed9484aa2735a47875a3492b006e8cd815e8556d84bb4fa2b013a492cd11e875bd26ab42dea8560698ad889e9650bc38a4cdaf9d93151d82d38cb20bee86076b0d9d302f4eeecc3e2f7f16e8e1e49623c9eb6e3ddb90bac142d8369a445c11b0f82242fc2932a9c506a6b63421f6cb79f9452ea00a302a709511e30a6b4f1a9741d5bd5c2668845a320736de243c43c7c1d563b56cdd57db6af90db8417d36500df78e2430c0922216e5a6e8762c5d074ea646c2a64ea7901ee3337d8f5f90d7f8b8c5fd8bd3a211ee31ea9e17d64690b19d3511c3509e489b9a712fd5ab7d185ebd08e57927fc011f5c1c66928e75ca9343ff6c87fb7e0b005f6b8315bb9de87f3cc2105edf634c1d2ac19304f215debafc6fc35e5df4af03fd82e4ec97b9430480d35d2e37066a4e416f047a6d2d23ffc0049a47ff922dad80a42b9d9051be3da3c92cf6b17a338e51d99ed3eb1363e9db960f7659613f55c304198348cb64a8f752ecb40fb0592bad59deb07b1e0a47e056a44ad8efb5b25a9be3626b5ceb145c2a023f37502b48266a135a86631121ee4e8b638d2ba0405d0d4bfca03c4a83b25409b8e5e45494b1fda09a83edb1d99301435fe04f25c954b86a69b08c9e84cf11c1f03b03118306c418939f30c0aa2ee3fab87004c3ef21077a50e0a9a7f8664f9946523c5205083ee019a7773c9e06589487316fcb98ff4008d96809ea1f6fe53f8139837d20c0cda56b9e6174537d25c3caceb1d623fab724142261f617e2f20084bee5da2a7bc5211d67b8e9a9a12ce96b04ee96c791ecd0ad67c05a1b5a50ca58433b605130f1ef1bfe586dcd5d7c9db3e26af9255aabbf942a3924e4d4b2c88fcf5a930dbbc367fbffa937c4a899a283af01bdf7e976971feab441ce267e0ea70b41c3ecd1cb841406af1ac1b653f243d4000a30942c2fb111bd8e8a7daf1de0e88d3bd707a1b1671e940f70ab49e4fb9316c20733d6a781009746ea2f120af3971f0b5f6ab1933f06f6132558bc3d2d61a36e3271e245c14c3f8e7d287e5921c04d5691492c78ceabbd2e021272e597d0fc5fb67139cca4fb840f0de6bcc14adc50f994754be77152cf992d47eb1a6076a73056624533560c7c9bcaac7a724e22cb852b8bb86776442cb190a5163450e037ecf49d289c0e7d73971a37c1e210f5a5fab8a51ce01925a1f7a6bfea4cf5d3977d69cdb5403141a936c60d69d1ab8589c74b1f2c7adfb811a9532c3d9ec23fc25a1c458e1d0e5bde5f16460d8537e2919889ae505ce7ec26619e98f0b9d5152911771d2c6b20f1516a36f17784d49a30a998006ea4bd24148f812084b0b6287ad3fa88d6477f9d216eb79d0812aabe8ffedefdc78ce0e215ab7b5253e92ea0f7650ea431926f4199692bbd32d7348ac34b65ea23baf9d14c67ed7ee5604ba90d197f071104b0b0daafc5b1ba04e1617e135889dc0b2e154838c9d2d1c0a271f0a09aecf1baeb4c3d55a32e33f092273fb26617f8c452f83249306360c80a0afd3e2d6c20e5e8969f1898b0cc01150b80a6820bace29ea0caf9470d709a24ffa5396e6791867022afc93056f7a58ee82739e4f6f8862adcff0d91e092ce8e639a94a8744219a9fdb6bb0419d047973a61a613df20b7daaa528f6825fe737963e46f0fccb36981bbde03fccffb37d8a40e385385f4c007c92adc1f07fb81e22d4252de13fd64c57bd74a78b03e72b2f3d53f1896edb0b1c9335e2f1ccb22c34dafac09050568ab7c330dd250d2267591510218ee606ba05192c8ef4e89b143d931c11c77bddfc847a109ada78871870e06af77cb640d9e3e1702a1fd39813bd22ad7b23037b7cd6e757d4680ca12150adf4adb3be1ada14fc7812dc5d358fdc716a2105aca573be36da302ab51099d9184290766f17b334e3bdf6eb45c6108eee503f23eb89b81c72f92fac0327bed03183a409e9104092a5bb9cc48ee32013d7433d02fca06610a5beef96a454c05c8abe34f488bf99eddeafcdeef94aa4511c182264097dd454bce0601cd4bcdc5df92623a8dd174ef42efed89022301d1b27e6e4eb7b2d4e6bf86bf2c6e854f7476f04ddade2caa8441d58067163915074a7f104d58aa08a02637a7ac6b4500737302efbf076a399eff9f0811f467f0ce0d9c08c0c60ebcfe9ecf954461d8025154f38b289ea29b1cdf553a2fd41c133a4b7ec86bf9cbd1f1522472a11baa7a6023dee87280d60493a019abcbf651cf4189417af6a5e035583c8b08f84df93a4d77cce4a3ea4277ccc9eab76bdd330b9e0e3457edecc831c8c725b5b5a668eef364d4b7c3e06d93fa883eaf96a32918d77745f81b543f88c913f6923d8759a714a985587b79936f5d5fafe99ea65df3a9a5af58edfbc6602a44901c04ee02b25551f68e14ac77bff0359b1cd1edf4d4cef9d08af5e46557805960c25807fb00f683d5eae779406cd9822244aa549a6639b56274fd79c153ddfe7b750e96835dda9f406dfca7b68f9d489f22fb81f9537ec4012060654e18439d1c84092f722f755fac58b0ad630cf4c3ebe7a10d35a89593687b1462b56d9fbd841f5d9fc43aab0be926f80e50f31dc22c0631f63c086d7412463fccae7804e71092538728f35e298b7586a0d5a60ddb24fb3afc179e0dca7419c58dfff230d7153877b2de0d46bbcbc2f889a7644f6590fbb93501f85edff37270471a9689f63e0b175ace6db0915d4cbd142968614aff567c33d35a3e0f66b7d1d9dbaef2cf6216318f29b683330026500ccdac4e153d2d10447dadbd4ab4971d03b2ac2b7918885fb4d953d8129ed3a83917fafbd50ed6299a3a8cad358cfc75438116a1b9f84ff545cb8caa48346fea0abc8e57f42d69a26a51f19911ee46553a69d31ccffae2050be134b5028b4b86d40cff7020212d797846b3279c73d9c3f8c88aa85e314c9612b73213d01edab8f54605fa33819369fa068464e78b148e9c30bd5005ca903f5bf9fc2d82263c23dac1f99a67d2b4404daa688d3323e3b24adb84fd3c113debb6baa370f1d8943d63766cba3f456707e005e09f0acd18f9daa94d6729cd5d7c30dc8be551ce37b6f0069f3582db571edb9193956b76c65dc5af8a324b79a4a7853d0bfc66603d0d4fb99b038497a8397027b1f5e0a616751f539539780295c3c7aab278140c5d676ba7fae959820facaab00a9ac19d2af9fb9562e822456d583df0d3b3c447dea82d23dfcd2b0de95f91245d5db9c35104f00949a672289ef149d24e701fc7d9e9ddca35fb7a498e14b3c00334f62170a748e407527315c4d7f79c249f9a10404b879e35eb1f3670cf091420e8758b25459b343b7efa7389c214278df4ca167dee9a724ffd70a98eeade232c666c5e373bb0bad53ac59d91ee63d9f7d6d25beba67eefe45bf9dbee64059eacfd7b183f9f0c71f53d21e9bf9381e71c84f586ab2d13c8ef3b5716242a435f98bdfccfb31ae9dafadf6c3e8d52c5dd5ab5168e6fa30c19d0932bc5b64a05e46a9846602690a5726b0312f0a90be4beb2518585ce4b9779f0c86374e0a178da754a3ecd3f1ce7fb45c8c1253e23be3749c51c113419891273db20c8d782890008e2749d0c6aa1095f846046926ae9ea1a90b780cfc2d8b92efa8f7f8dc8e4bcd584027f76e965dfbc86b3c0a1b9ae4956aefe4a2cfcc117a2ed5615ae90f3da6c392c6682c738823ed51a3bf79f847681636413456c4ea374da50ba0bf31f32f84a83bc49a968d17f784e5abc77045abe815de223756af21af27d01618a5ccf3d6d8e31587e57ddf771fee42cd7a0c167b2e5e71ce970ad4bd0091f217b4e586846c9b7b0027b63a457d80b550b6b9e5db2198dafb86fec6b23f69c4907943a5207950f60c768e90e5108231d7874440d2d064fe486bff3c3cad64452e8c11b180c1a768aa9a6f5e93f0af5b78bdd21a0e95ee17070954bb4194e9bfe502a9a13182497fed2b0ced39ed7419d05294b25b9c9729eff9f540e0e4226183350e6fd2837cf17f3dc2f7d221bf2dd13bd4667fdaa4aaf87b648166fdde246c0bb01825ae57e2accbed3b3a71b715021bf30035d313741479bb3e7b5173f06b90ca66a993698177a319a75ded5592c22604e2e9735da15e8d9cfb51d8a17590c03f522d3319ebd21f5eb2ac43bdf66774abc472d75abcbac317564036edf6cfde3d61a74c9187150ee75a3104d84e705ed6a05892a4368d24d9acc9ce890c9ab0e60a1af19e492255cb264dfcc8353db356bc9c2c239c03e8f5c774eecb3584dd4d46696084365eb397f06ad82af579ab56c45c7239031e1138cf4ea37ae13049f595fe27b554ee805b70ad077ad6a9dc93064454477a026a47dddd98a7328700b0cc00d3ac13887c4f9b7b37ea435b9324c07ed82a89eb0f65ef082490df8663349d9845fb85eccab7a63ec4da25df6a218ae7be7d78a4d2b482a810043e7f6806b175971732e45298e0ecc447d65f27cf21c4ed638f49301d162792800433e9ff64a848335d1103f17934ac8eb5a3ecd6956e5b95c956232749d3417c13b28451cc74844ac915c02b0e1a348658934cc8c1887b75b5fb6c00e5011a2b8717210c8bf647e1dfa9f0b1ea6a4f1fe136a91249da98d5ec1be9eb77b9523d02ea801f7a10e4ed6b985ffe4f7c7c8a35cccce37a748d3599d7aee4c33fd0d3a1640f9de1c36cd0ebcbaa27ecaa0a77f975528ee54471ed680e86aa29e359d13025abbc248a4ae20dd5979af88f896501d7ae037df4e3e72aeb243e02f2c3c29c5849ed0fab3f4f62f9a5a405fd49c383ec34ad9aa1954c549d11816715735be84902e9a8514340d97d5f328651da584219712be72a150efd1ff66285858061ab064c522f670c4ce4c035747f7e55089f3d92e12c3c6b4d58c1b9621d972b4a313b081152bdf5f448a305e87271bdbad15010464945c5fdbde8c536d66863716d4fd8397b512fc5ca9cd3feab516a124ebb192723c7c969815e0524e4f28ce9d710e8bf7b00e16807666ee4684733442b1dd9327c3f5954d99543af9308cc8d08d8957090f65ab87939ca83c3c025705bc8aa5c6cd11347aecfcc74b1e34257440a13925abdf748a3f0a5242a8a2a555f4d210c8e687615e786aff4f4d4d8c40c9d1cde25ebb0aea3d3885ac89d44ebb2b3ad3e2c546cf64ab0c4641bf877ef921d6806c363419ce4524d2e565bafbf4ae4fa3a288e6bbdddb55249ed6141702176d36c39abc7a1add728b76268b2fba42e63ac36d254a73b9414ee20222919a88af2042696442be853442ba6f5180f2270bf238d56f2f4caee37c1f10d44c413228b0f04ee381728680138346fe26e68e3a83188eefbb72fd09d927a389f33bc3f0b7cdfc3268e9d059836f175ad00ca370bc6e3613e01b1f084955af6293df5083b11333d5e0058c4a8836d989d0e59ceb21b13324a276a495a912fc6bc9ad649c36a250430854a612d73f69ab9d9bbcc2fac0ef39a9ee3940c2d70e0e0c0fd16be4284ee2e4e1b33168da43c8a6e31238d57fd05eaf62ad08fadeaa684a22e3e71490c8f49c828521683f2ab2ccd9cdd1e603c062f457c4d9d1b8275189f5b0fd31208a7312731b5f3a62b5fb18745bd362dd0f15b44a35100287c9a566b314b5adfaaa696f37a73d72bc572f1ae9cd0a334fa58cc77b9ac68eea6305c847895e08e2161d6836ff3b0052b6a760f2808ee6cbc683c1c7317e1b0b4a6dcea16088023de73dcffa7fe524e5f41526479e398ddb30e85613131cbacfedb3176daae0b775093c0d57d7c1a2f4b39173784b0463fba1deaa63264e327e5e77e10c16cddcb2da663aaeeddf3dcb1ae40d0fa4a9fc3ff74023953ce6e9888b0e02f5fc6f19ee1e316e4f02b1e56a4849f5cc16a91392e94076f2c7a25ba262ead35df6b5fa7702cb0a9f20d5b1002424e214387d5cee4dd1d516168bab668f78d5b4da361f437a65ec009738f045aa871db3e5fb641c88f6395aa14ee598fc4db23e0275955328ce80901b91c03dea48013821c06644e3e70563c1ded26ceec8c3f574035a6e8d6d32540b4525d3cf6738edc8e42b7b8e72e13550afc490e3e69db67fc5fbe23652f47f8f7ee4028834fe3ca472e7cd073e67864f9b848587dea226424e4222b9f62fa420482cca1b9dc714aa0617258be2d7fe2d9d8a8877f8c226536f5c7dbc1bc78a2fceaeef4e8c8551c6b639cc30d736b1f07e70cee15969a2f2ef74677ff6b287cb82a206668587465b6e096b0eee40fbea80e0441e2c85bbfd2bb1cfdb55a2227b083fcc2ea3bdbde6f4c953b09ecb3738b66f824a1b92cc89b039c59617d2cd25070979aa150c48ce4feb25f199805bd87227336a807d42cfe30bc59437198754126fa3f0e7e36fdecbf8a666d7c57095416ebe5221f76961d1401a0145a2a01e50b93c00e1ebf9873a99d099ad3c9a7231e9f4b291d4a5256de17757d9e92b4101874db5050264d6608b8a878c9d7b8b685b82123524f86eb809bfc51231233d9b6553444f2a59ac7d8ca763b159cc9d5d4c87398ffd408a89b927199b69b962c9d134db83f7816a009bc617f06c5f322b6157eaec720e34db5dcb384b93fac00852a26f68d86096de9f81efa070914742d90f70642499cf284f3828151897e432cf8f25760ca28b28c115220998f994e9c6e4481013a2ed3e5bee3e1b001053c1d802742677d88a9e67843d4956a2087b0ee6473718a6d843a57b9e973951be115bfe397b0a260a4b8aeb538e48859f476325d09c3b63508cc052728b81acd1f9b990ca5d625e00de6546cd71622b75ed63a3ecea7ea212cf401d8e89af156473bc9cd69ee0c3d11dccbb02748c23f4bf28c6b2d8315abb385c811adfe814401d7135d1a6da7c4db7de3fe9554b19f3088e86aa2bad95440926f95f4c4824dfb82fb0ad7420274857a782dce7cdc55a1d6b5385ff5f2026b0f055af9350b417b744db57d17700fa53864163163ff698994242d2de23e6255f2960cfe9ca6c712a218769ee9c5de5794dfbe5ddd16d895fedd1294";
+const VALID_SET = new Set();
+for (let i = 0; i < VALID_HASH_PACK.length; i += 12) VALID_SET.add(VALID_HASH_PACK.slice(i, i + 12));
+
+function sha256Hex(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  const maxWord = Math.pow(2, 32);
+  let result = '';
+  const words = [], bl = ascii.length * 8, hash = [], k = [], comp = {};
+  let pc = 0;
+  for (let c = 2; pc < 64; c++) {
+    if (!comp[c]) {
+      for (let i = 0; i < 313; i += c) comp[i] = c;
+      hash[pc] = (Math.pow(c, .5) * maxWord) | 0;
+      k[pc++] = (Math.pow(c, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (let i = 0; i < ascii.length; i++) words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
+  words[words.length] = (bl / maxWord) | 0;
+  words[words.length] = bl;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16), oh = hash.slice(0);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+      const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+        + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.unshift((t1 + t2) | 0); hash[4] = (hash[4] + t1) | 0; hash.pop();
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oh[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) for (let j = 3; j + 1; j--) {
+    const b = (hash[i] >> (j * 8)) & 255;
+    result += ((b < 16) ? '0' : '') + b.toString(16);
+  }
+  return result;
+}
+
+const THEMES = [
+  {
+    id: 'sister', name: '乘风姐姐夜', sub: '玫瑰黑金 · 闪耀舞台', dot: '#ff4d8d',
+    bg1: '#1b0a1c', bg2: '#511437', bg3: '#140814', accent: '#ff5c97', gold: '#ffd782',
+    defaultGroup: '星光乘风团', defaultSeason: '2026 乘风破浪成团夜',
+    defaultSlogan: '顶峰相见 · 每一束光都由你我亲自定义',
+    roles: ['C位担当', '大主唱', '主舞ACE', '全能队长', '门面担当', '舞台黑马', '氛围担当', '高音王牌', '元气忙内'],
+    palettes: [['#ff4d8d','#ffb84d'], ['#d63384','#ff85a2'], ['#9c36b5','#f783ac'], ['#e64980','#ffd43b'], ['#ae3ec9','#ff8787'], ['#f06595','#cc5de8'], ['#ff6b6b','#ffa94d'], ['#c2255c','#ff922b'], ['#845ef7','#ff85c0']]
+  },
+  {
+    id: 'brother', name: '披哥滚烫团', sub: '炽焰暗金 · 摇滚燃炸', dot: '#ff7a2f',
+    bg1: '#141118', bg2: '#471a12', bg3: '#0e0c12', accent: '#ff7a2f', gold: '#ffda79',
+    defaultGroup: '滚烫全能团', defaultSeason: '2026 披荆斩棘总决赛',
+    defaultSlogan: '滚烫人生 · 舞台之上永远热泪盈眶',
+    roles: ['滚烫C位', '灵魂主唱', '舞台炸场', '硬核队长', '说唱先锋', '乐器大牛', '门面担当', '喜剧人', '反差忙内'],
+    palettes: [['#ff6b2b','#ffd43b'], ['#e03131','#ff922b'], ['#d9480f','#fcc419'], ['#c92a2a','#ff6b6b'], ['#e8590c','#ffd8a8'], ['#a61e4d','#ff922b'], ['#f76707','#ffe066'], ['#862e9c','#ff7a2f'], ['#5f3dc4','#ff922b']]
+  },
+  {
+    id: 'detective', name: '高能侦探团', sub: '暗夜深蓝 · 推理学院', dot: '#38bdf8',
+    bg1: '#091326', bg2: '#163561', bg3: '#070e1c', accent: '#38bdf8', gold: '#f6d365',
+    defaultGroup: '高能推理社', defaultSeason: '2026 名侦探高能专场',
+    defaultSlogan: '真相只有一个 · 全员智商在线高能锁凶',
+    roles: ['逻辑C位', '搜证雷达', '脑洞奇才', '控场队长', '密室坦克', '金句梗王', '细节大师', '直觉挂', '团宠老幺'],
+    palettes: [['#0284c7','#38bdf8'], ['#1d4ed8','#60a5fa'], ['#0f766e','#2dd4bf'], ['#4338ca','#818cf8'], ['#0369a1','#f6d365'], ['#2563eb','#a78bfa'], ['#0891b2','#67e8f9'], ['#3730a3','#38bdf8'], ['#0d9488','#5eead4']]
+  },
+  {
+    id: 'galaxy', name: '梦幻星河团', sub: '粉紫打歌 · 自组男女团', dot: '#b17aff',
+    bg1: '#1a1038', bg2: '#4b227a', bg3: '#170d2e', accent: '#d87eff', gold: '#ffe699',
+    defaultGroup: '星河幻想曲', defaultSeason: '2026 梦幻打歌成团夜',
+    defaultSlogan: '奔赴星河 · 今晚舞台灯光只为你点亮',
+    roles: ['闪耀C位', '天籁主唱', '刀群主舞', '全能队长', '神颜门面', 'Rap担当', '综艺梗王', '实力黑马', '团宠忙内'],
+    palettes: [['#a855f7','#f472b6'], ['#ec4899','#a78bfa'], ['#6366f1','#f472b6'], ['#c084fc','#fbbf24'], ['#8b5cf6','#38bdf8'], ['#f43f5e','#c084fc'], ['#7c3aed','#fb7185'], ['#db2777','#818cf8'], ['#9333ea','#f9a8d4']]
+  }
+];
+
+const DEMO_NAMES = ['星落', '初霁', '清弦', '燃焰', '晚风', '南枝', '零度', '云栖', '朝暮'];
+
+const state = {
+  theme: THEMES[0],
+  size: 7,
+  selected: 0,
+  revealing: false,
+  pendingAction: null,
+  members: DEMO_NAMES.map((name, i) => ({
+    name,
+    role: THEMES[0].roles[i] || '全能担当',
+    photo: null,
+  })),
+};
+
+const STORE_KEY = 'dream_debut_unlocked_v1';
+function isUnlocked() { try { return localStorage.getItem(STORE_KEY) === '1'; } catch (e) { return false; } }
+function setStatus(s) { document.getElementById('statusMsg').textContent = s; }
+
+function refreshUnlockUI() {
+  const ok = isUnlocked();
+  document.getElementById('unlockBadge').style.display = ok ? 'inline-flex' : 'none';
+  document.getElementById('btnPosterTxt').textContent = ok
+    ? '📸 导出无水印 3:4 成团夜超清海报'
+    : '📸 导出 3:4 成团夜海报（免费体验）';
+  document.getElementById('btnExportClean').textContent = ok
+    ? '✓ 已解锁无水印高清版'
+    : '🔓 无水印高清 3:4 海报';
+  const mb = document.getElementById('btnMobPosterTxt');
+  if (mb) mb.textContent = ok ? '📸 存无水印海报' : '📸 存成团海报';
+}
+
+function getRowsLayout(n) {
+  // 永远让 index 0 (C位) 在顶部视觉 C 位或黄金居中位！
+  if (n === 3) return [[0], [1, 2]];
+  if (n === 5) return [[0], [1, 2, 3, 4]];
+  if (n === 7) return [[0], [1, 2, 3], [4, 5, 6]];
+  return [[0], [1, 2, 3, 4], [5, 6, 7, 8]];
+}
+
+function applyTheme(t, keepCustomText = false) {
+  const prev = state.theme;
+  state.theme = t;
+  if (!keepCustomText) {
+    const gIn = document.getElementById('inGroupName');
+    const sIn = document.getElementById('inSeason');
+    const slIn = document.getElementById('inSlogan');
+    if (gIn.value === prev.defaultGroup) gIn.value = t.defaultGroup;
+    if (sIn.value === prev.defaultSeason) sIn.value = t.defaultSeason;
+    if (slIn.value === prev.defaultSlogan) slIn.value = t.defaultSlogan;
+    // 更新尚未手动改过的默认担当词
+    state.members.forEach((m, idx) => {
+      if (prev.roles.includes(m.role)) m.role = t.roles[idx] || t.roles[0];
+    });
+  }
+  const sh = document.getElementById('stageShell');
+  sh.style.background = `radial-gradient(circle at 50% 18%, ${t.bg2} 0%, ${t.bg1} 58%, ${t.bg3} 100%)`;
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.id === t.id));
+  renderAll();
+}
+
+function setSize(n) {
+  state.size = n;
+  if (state.selected >= n) state.selected = 0;
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.size) === n));
+  renderAll();
+}
+
+function selectMember(idx, scrollOnMobile = false) {
+  state.selected = idx;
+  renderMemberTabs();
+  renderEditor();
+  document.querySelectorAll('.member-card').forEach(el => {
+    el.classList.toggle('selected', Number(el.dataset.idx) === idx);
+  });
+  if (scrollOnMobile && window.innerWidth <= 920) {
+    document.getElementById('editorCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function renderStage() {
+  const t = state.theme;
+  document.getElementById('stGroup').textContent = document.getElementById('inGroupName').value || t.defaultGroup;
+  document.getElementById('stSeason').textContent = document.getElementById('inSeason').value || t.defaultSeason;
+  document.getElementById('stSlogan').textContent = document.getElementById('inSlogan').value || t.defaultSlogan;
+  document.getElementById('stCountBadge').textContent = `${state.size} 人成团`;
+
+  const container = document.getElementById('stageRows');
+  container.innerHTML = '';
+  const rows = getRowsLayout(state.size);
+  rows.forEach(rowIndices => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'stage-row';
+    rowIndices.forEach(idx => {
+      const m = state.members[idx];
+      const pal = t.palettes[idx % t.palettes.length];
+      const card = document.createElement('div');
+      card.className = 'member-card' + (idx === 0 ? ' is-center' : '') + (idx === state.selected ? ' selected' : '');
+      card.dataset.idx = idx;
+      card.onclick = () => selectMember(idx, true);
+
+      const rankTxt = idx === 0 ? '👑 C位 · NO.1' : `NO.${idx + 1}`;
+      const ch = (m.name || '星').trim().slice(0, 1);
+      const photoInner = m.photo
+        ? `<img src="${m.photo}" alt="${m.name}">`
+        : `<div class="mc-monogram" style="background:linear-gradient(145deg,${pal[0]},${pal[1]});">
+             <span class="mc-mono-ch">${ch}</span>
+             <span class="mc-mono-tip">点我传图</span>
+           </div>`;
+
+      card.innerHTML = `
+        <span class="mc-rank">${rankTxt}</span>
+        <div class="mc-photo">${photoInner}</div>
+        <div class="mc-name">${escapeHtml(m.name || `成员${idx + 1}`)}</div>
+        <span class="mc-role">${escapeHtml(m.role || '全能担当')}</span>
+      `;
+      rowEl.appendChild(card);
+    });
+    container.appendChild(rowEl);
+  });
+}
+
+function renderMemberTabs() {
+  const wrap = document.getElementById('memberTabs');
+  wrap.innerHTML = '';
+  for (let i = 0; i < state.size; i++) {
+    const m = state.members[i];
+    const b = document.createElement('button');
+    b.className = 'm-tab' + (i === state.selected ? ' active' : '') + (i === 0 ? ' is-c' : '');
+    b.textContent = (i === 0 ? '👑 ' : `${i + 1}. `) + (m.name || `成员${i + 1}`);
+    b.onclick = () => selectMember(i, false);
+    wrap.appendChild(b);
+  }
+}
+
+function renderEditor() {
+  const idx = state.selected;
+  const m = state.members[idx];
+  const t = state.theme;
+  const pal = t.palettes[idx % t.palettes.length];
+
+  document.getElementById('edSlotPill').textContent = idx === 0 ? `👑 NO.1 · 当前 C 位` : `★ NO.${idx + 1} · 成员编辑`;
+  document.getElementById('btnMakeCenter').style.display = idx === 0 ? 'none' : 'inline-block';
+  document.getElementById('edName').value = m.name;
+  document.getElementById('edRole').value = m.role;
+
+  const img = document.getElementById('edPreviewImg');
+  const mono = document.getElementById('edPreviewMono');
+  const btnClr = document.getElementById('btnClearPhoto');
+  if (m.photo) {
+    img.src = m.photo; img.style.display = 'block';
+    mono.style.display = 'none'; btnClr.style.display = 'inline-block';
+  } else {
+    img.style.display = 'none'; mono.style.display = 'block';
+    document.getElementById('edMonoChar').textContent = (m.name || '星').slice(0, 1);
+    document.getElementById('btnUploadPhoto').style.background = `linear-gradient(145deg,${pal[0]}55,${pal[1]}44)`;
+    btnClr.style.display = 'none';
+  }
+
+  const rc = document.getElementById('roleChips');
+  rc.innerHTML = '';
+  t.roles.slice(0, 6).forEach(role => {
+    const c = document.createElement('button');
+    c.className = 'role-chip' + (m.role === role ? ' active' : '');
+    c.textContent = role;
+    c.onclick = () => {
+      m.role = role;
+      document.getElementById('edRole').value = role;
+      renderStage(); renderEditor();
+    };
+    rc.appendChild(c);
+  });
+}
+
+function renderAll() {
+  renderStage();
+  renderMemberTabs();
+  renderEditor();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function handleAvatarUpload(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      // 自动裁切 3:3.5 肖像卡片比例（偏上构图防止切头；先铺柔和主题渐变底，透明抠图PNG绝不发黑！）
+      const targetW = 360, targetH = 420;
+      const c = document.createElement('canvas');
+      c.width = targetW; c.height = targetH;
+      const ctx = c.getContext('2d');
+      const pal = state.theme.palettes[state.selected % state.theme.palettes.length];
+      const bg = ctx.createLinearGradient(0, 0, targetW, targetH);
+      bg.addColorStop(0, pal[0]); bg.addColorStop(1, pal[1]);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, targetW, targetH);
+      const sc = Math.max(targetW / img.width, targetH / img.height);
+      const dw = img.width * sc, dh = img.height * sc;
+      const dx = (targetW - dw) / 2;
+      const dy = Math.min(0, (targetH - dh) * 0.18); // 顶部优先保头部！
+      ctx.drawImage(img, dx, dy, dw, dh);
+      state.members[state.selected].photo = c.toDataURL('image/jpeg', 0.92);
+      renderAll();
+      setStatus(`✨ 已为「${state.members[state.selected].name}」换上舞台定妆照！`);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// 🎬 成团夜聚光灯逐一揭晓动画（倒序揭晓到最后 C 位压轴炸场！）
+function playRevealAnimation() {
+  if (state.revealing) return;
+  state.revealing = true;
+  const btn = document.getElementById('btnReveal');
+  btn.textContent = '✨ 揭晓中...';
+  const cards = Array.from(document.querySelectorAll('.member-card'));
+  cards.forEach(c => { c.classList.remove('reveal-pop'); c.classList.add('reveal-hidden'); });
+
+  // 倒序揭晓：从最后一名依次亮灯，最后 C 位 NO.1 压轴登场！
+  const order = [];
+  for (let i = state.size - 1; i >= 0; i--) order.push(i);
+  order.forEach((idx, step) => {
+    setTimeout(() => {
+      const card = document.querySelector(`.member-card[data-idx="${idx}"]`);
+      if (card) {
+        card.classList.remove('reveal-hidden');
+        card.classList.add('reveal-pop');
+      }
+      if (step === order.length - 1) {
+        setTimeout(() => {
+          state.revealing = false;
+          btn.textContent = '🎬 揭晓动画';
+          setStatus('🎉 成团夜揭晓完毕！快录屏发小红书或一键存高清海报吧～');
+        }, 500);
+      }
+    }, 220 + step * 340);
+  });
+}
+
+// ===================== 导出高清 3:4 成团夜海报 / 9:16 应援壁纸 =====================
+function loadImg(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+
+async function exportStagePoster(kind, requireClean) {
+  // kind: 'poster' (1080x1440) | 'wallpaper' (1080x1920)
+  const t = state.theme;
+  const groupName = document.getElementById('inGroupName').value || t.defaultGroup;
+  const season = document.getElementById('inSeason').value || t.defaultSeason;
+  const slogan = document.getElementById('inSlogan').value || t.defaultSlogan;
+  const W = 1080, H = kind === 'wallpaper' ? 1920 : 1440;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  // 1. 舞台径向剧场背景
+  const rg = ctx.createRadialGradient(W / 2, H * 0.24, 60, W / 2, H * 0.45, H * 0.85);
+  rg.addColorStop(0, t.bg2);
+  rg.addColorStop(0.58, t.bg1);
+  rg.addColorStop(1, t.bg3);
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. 舞台双侧聚光灯柱 + 星光粒子
+  ctx.save();
+  for (const [x0, x1, x2] of [[80, 380, 620], [W - 80, W - 380, W - 620]]) {
+    const bg = ctx.createLinearGradient(x0, 0, x1, H * 0.8);
+    bg.addColorStop(0, 'rgba(255,215,130,0.20)');
+    bg.addColorStop(1, 'rgba(255,215,130,0)');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x1, H * 0.82); ctx.lineTo(x2, H * 0.82); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,236,179,0.52)';
+  for (let i = 0; i < 36; i++) {
+    const sx = (i * 193 + 67) % W, sy = (i * 263 + 91) % (H * 0.32);
+    ctx.beginPath(); ctx.arc(sx, sy, 2 + (i % 3) * 1.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // 3. 顶部大标题区（9:16 锁屏自动留出手机时间安全区并整体黄金居中）
+  const headY = kind === 'wallpaper' ? (state.size <= 5 ? 430 : 370) : 76;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // 赛季小标胶囊
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  ctx.strokeStyle = 'rgba(255,215,130,0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(W / 2 - 230, headY, 460, 48, 24); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = t.gold;
+  ctx.font = '800 24px "Microsoft YaHei", sans-serif';
+  ctx.fillText(season, W / 2, headY + 25, 430);
+
+  // 团名大字（金辉渐变）
+  const tg = ctx.createLinearGradient(W / 2 - 240, headY + 75, W / 2 + 240, headY + 135);
+  tg.addColorStop(0, '#ffffff');
+  tg.addColorStop(0.5, t.gold);
+  tg.addColorStop(1, '#ffffff');
+  ctx.fillStyle = tg;
+  ctx.font = '900 72px "Microsoft YaHei", sans-serif';
+  ctx.fillText(groupName, W / 2, headY + 114, W - 120);
+
+  // 口号
+  ctx.fillStyle = 'rgba(255,255,255,0.84)';
+  ctx.font = '700 26px "Microsoft YaHei", sans-serif';
+  ctx.fillText(slogan, W / 2, headY + 174, W - 140);
+
+  // 4. 预加载成员照片
+  const loadedImgs = await Promise.all(
+    state.members.slice(0, state.size).map(m => m.photo ? loadImg(m.photo) : Promise.resolve(null))
+  );
+
+  // 5. 计算舞台多排卡片位置（按人数自动黄金居中排版）
+  const rows = getRowsLayout(state.size);
+  const stageTop = headY + 232;
+  const stageBottom = H - (kind === 'wallpaper' ? 180 : 120);
+  const availH = stageBottom - stageTop;
+
+  async function drawCard(idx, cx, cy, cw, ch, isCenter) {
+    const m = state.members[idx];
+    const pal = t.palettes[idx % t.palettes.length];
+    const x = cx - cw / 2, y = cy;
+
+    // 卡片底板
+    ctx.save();
+    if (isCenter) {
+      const cg = ctx.createLinearGradient(x, y, x, y + ch);
+      cg.addColorStop(0, 'rgba(255,215,130,0.32)');
+      cg.addColorStop(1, 'rgba(255,77,141,0.18)');
+      ctx.fillStyle = cg;
+      ctx.strokeStyle = t.gold;
+      ctx.lineWidth = 4;
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.11)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 2.5;
+    }
+    ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 26); ctx.fill(); ctx.stroke();
+
+    // 肖像框区域
+    const pad = isCenter ? 16 : 12;
+    const photoX = x + pad, photoY = y + pad + 10;
+    const photoW = cw - pad * 2;
+    const photoH = ch - (isCenter ? 126 : 104);
+
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(photoX, photoY, photoW, photoH, 18); ctx.clip();
+    const img = loadedImgs[idx];
+    if (img) {
+      const sc = Math.max(photoW / img.width, photoH / img.height);
+      const dw = img.width * sc, dh = img.height * sc;
+      ctx.drawImage(img, photoX + (photoW - dw) / 2, photoY + Math.min(0, (photoH - dh) * 0.16), dw, dh);
+    } else {
+      const mg = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
+      mg.addColorStop(0, pal[0]); mg.addColorStop(1, pal[1]);
+      ctx.fillStyle = mg; ctx.fillRect(photoX, photoY, photoW, photoH);
+      // 星光微纹
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath(); ctx.arc(photoX + photoW * 0.8, photoY + photoH * 0.22, photoW * 0.38, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(photoW * 0.44)}px "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((m.name || '星').slice(0, 1), photoX + photoW / 2, photoY + photoH / 2);
+    }
+    ctx.restore();
+
+    // 顶部排位徽章
+    const badgeW = isCenter ? 168 : 96, badgeH = isCenter ? 36 : 28;
+    ctx.fillStyle = isCenter ? t.gold : '#1a1329';
+    ctx.strokeStyle = isCenter ? '#ffffff' : 'rgba(255,255,255,0.42)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(cx - badgeW / 2, y - badgeH / 2 + 2, badgeW, badgeH, badgeH / 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isCenter ? '#231305' : '#ffffff';
+    ctx.font = `900 ${isCenter ? 20 : 16}px "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(isCenter ? '👑 C位 · NO.1' : `NO.${idx + 1}`, cx, y + 2);
+
+    // 成员名字
+    const nameY = photoY + photoH + (isCenter ? 34 : 28);
+    ctx.fillStyle = isCenter ? '#fff6cf' : '#ffffff';
+    ctx.font = `900 ${isCenter ? 32 : 26}px "Microsoft YaHei", sans-serif`;
+    ctx.fillText(m.name || `成员${idx + 1}`, cx, nameY, cw - 24);
+
+    // 担当胶囊
+    const pillW = Math.min(cw - 24, isCenter ? 180 : 150), pillH = isCenter ? 32 : 28;
+    const pillY = nameY + (isCenter ? 36 : 30);
+    ctx.fillStyle = isCenter ? t.accent : 'rgba(255,255,255,0.18)';
+    ctx.beginPath(); ctx.roundRect(cx - pillW / 2, pillY - pillH / 2, pillW, pillH, pillH / 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 ${isCenter ? 19 : 16}px "Microsoft YaHei", sans-serif`;
+    ctx.fillText(m.role || '全能担当', cx, pillY, pillW - 14);
+    ctx.restore();
+  }
+
+  // 按总行数动态计算每行卡片尺寸，保证 3/5/7/9 人全部饱满不拥挤不截断
+  if (rows.length === 2) {
+    // 3人或5人团：第1行C位大卡 + 第2行横排（在可用舞台区内垂直黄金居中）
+    const cW = 310, cH = Math.min(445, availH * 0.48);
+    const r2 = rows[1], n2 = r2.length;
+    const gap = n2 <= 2 ? 48 : 22;
+    const cardW = n2 <= 2 ? 290 : Math.floor((W - 110 - gap * (n2 - 1)) / n2);
+    const cardH = Math.min(410, availH - cH - 54);
+    const blockH = cH + 46 + cardH;
+    const baseY = stageTop + Math.max(12, Math.floor((availH - blockH) * 0.42));
+    await drawCard(0, W / 2, baseY, cW, cH, true);
+    const totalW = n2 * cardW + (n2 - 1) * gap;
+    const startX = (W - totalW) / 2 + cardW / 2;
+    const rowY = baseY + cH + 46;
+    for (let i = 0; i < n2; i++) {
+      await drawCard(r2[i], startX + i * (cardW + gap), rowY, cardW, cardH, false);
+    }
+  } else {
+    // 7人或9人团：3层金字塔舞台
+    const rowGap = 30;
+    const cH = Math.min(345, (availH - rowGap * 2) * 0.36);
+    const cW = Math.round(cH * 0.78);
+    await drawCard(0, W / 2, stageTop + 6, cW, cH, true);
+
+    const subH = Math.min(310, (availH - cH - rowGap * 2 - 16) / 2);
+    for (let r = 1; r < rows.length; r++) {
+      const list = rows[r], cnt = list.length;
+      const gap = cnt === 3 ? 28 : 18;
+      const cardW = Math.min(242, Math.floor((W - 104 - gap * (cnt - 1)) / cnt));
+      const totalW = cnt * cardW + (cnt - 1) * gap;
+      const startX = (W - totalW) / 2 + cardW / 2;
+      const ry = stageTop + cH + rowGap + 10 + (r - 1) * (subH + rowGap);
+      for (let i = 0; i < cnt; i++) {
+        await drawCard(list[i], startX + i * (cardW + gap), ry, cardW, subH, false);
+      }
+    }
+  }
+
+  // 底部装饰条（免费体验版带轻水印；已解锁版本 100% 干净无水印！）
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (!isUnlocked() && !requireClean) {
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.font = '700 23px "Microsoft YaHei", sans-serif';
+    ctx.fillText('★ 梦幻成团排位工坊 · 自由定制你的理想成团夜 ★', W / 2, H - 52);
+  } else {
+    ctx.fillStyle = 'rgba(255,215,130,0.60)';
+    ctx.font = '700 22px "Microsoft YaHei", sans-serif';
+    ctx.fillText(`★ ${groupName} · ${state.size} 人成团纪念 ★`, W / 2, H - 52);
+  }
+
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  const tag = kind === 'wallpaper' ? '9比16应援壁纸' : (isUnlocked() ? '3比4无水印成团海报' : '3比4成团夜海报');
+  a.download = `${groupName.replace(/[\\/:*?"<>|]/g, '_')}_${tag}.png`;
+  a.click();
+  setStatus(kind === 'wallpaper'
+    ? '📱 已保存 9:16 手机应援壁纸，去相册直接设锁屏吧！'
+    : '📸 已保存高清 3:4 成团夜舞台海报，快去小红书晒出你的理想团！');
+}
+
+function requireUnlock(actionFn) {
+  if (isUnlocked()) { actionFn(); return; }
+  state.pendingAction = actionFn;
+  document.getElementById('keyErr').textContent = '';
+  document.getElementById('unlockModal').classList.add('show');
+  setTimeout(() => document.getElementById('keyInput').focus(), 80);
+}
+
+function init() {
+  // 渲染 4 套综艺皮肤按钮
+  const tg = document.getElementById('themeGrid');
+  THEMES.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'theme-btn'; b.dataset.id = t.id;
+    b.innerHTML = `<div class="tb-top"><span class="tb-dot" style="background:${t.dot}"></span>${t.name}</div><div class="tb-sub">${t.sub}</div>`;
+    b.onclick = () => applyTheme(t);
+    tg.appendChild(b);
+  });
+
+  // 渲染人数切换按钮
+  const sr = document.getElementById('sizeRow');
+  [3, 5, 7, 9].forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'size-btn' + (n === state.size ? ' active' : '');
+    b.dataset.size = n;
+    b.textContent = `${n} 人团`;
+    b.onclick = () => setSize(n);
+    sr.appendChild(b);
+  });
+
+  // 标题/口号实时同步
+  ['inGroupName', 'inSeason', 'inSlogan'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderStage);
+  });
+
+  // 当前成员编辑器监听
+  document.getElementById('edName').addEventListener('input', e => {
+    state.members[state.selected].name = e.target.value;
+    renderStage(); renderMemberTabs();
+    if (!state.members[state.selected].photo) {
+      document.getElementById('edMonoChar').textContent = (e.target.value || '星').slice(0, 1);
+    }
+  });
+  document.getElementById('edRole').addEventListener('input', e => {
+    state.members[state.selected].role = e.target.value;
+    renderStage();
+  });
+
+  document.getElementById('btnUploadPhoto').onclick = () => document.getElementById('fileAvatar').click();
+  document.getElementById('fileAvatar').onchange = e => {
+    if (e.target.files[0]) handleAvatarUpload(e.target.files[0]);
+    e.target.value = '';
+  };
+  document.getElementById('btnClearPhoto').onclick = () => {
+    state.members[state.selected].photo = null;
+    renderAll();
+  };
+
+  document.getElementById('btnMakeCenter').onclick = () => {
+    if (state.selected === 0) return;
+    const oldC = state.members[0];
+    const newC = state.members[state.selected];
+    // 若旧C位仍挂着默认“C位”字样，顺手把C位头衔也一起交接给新C位，避免 NO.2 尴尬写着 C位担当
+    if (oldC.role && oldC.role.includes('C位') && newC.role && !newC.role.includes('C位')) {
+      const rTmp = oldC.role; oldC.role = newC.role; newC.role = rTmp;
+    }
+    state.members[0] = newC;
+    state.members[state.selected] = oldC;
+    state.selected = 0;
+    renderAll();
+    setStatus(`👑 「${state.members[0].name}」已空降 C 位！`);
+  };
+  document.getElementById('btnMoveLeft').onclick = () => {
+    if (state.selected <= 0) return;
+    const i = state.selected;
+    [state.members[i - 1], state.members[i]] = [state.members[i], state.members[i - 1]];
+    state.selected = i - 1;
+    renderAll();
+  };
+  document.getElementById('btnMoveRight').onclick = () => {
+    if (state.selected >= state.size - 1) return;
+    const i = state.selected;
+    [state.members[i + 1], state.members[i]] = [state.members[i], state.members[i + 1]];
+    state.selected = i + 1;
+    renderAll();
+  };
+
+  document.getElementById('btnReveal').onclick = playRevealAnimation;
+  document.getElementById('btnMobReveal').onclick = playRevealAnimation;
+  document.getElementById('btnExportPoster').onclick = () => exportStagePoster('poster', false);
+  document.getElementById('btnMobPoster').onclick = () => exportStagePoster('poster', false);
+  document.getElementById('btnExportClean').onclick = () => requireUnlock(() => exportStagePoster('poster', true));
+  document.getElementById('btnExportWall').onclick = () => requireUnlock(() => exportStagePoster('wallpaper', true));
+  document.getElementById('btnMobWall').onclick = () => requireUnlock(() => exportStagePoster('wallpaper', true));
+
+  document.getElementById('btnModalCancel').onclick = () => document.getElementById('unlockModal').classList.remove('show');
+  document.getElementById('btnModalOk').onclick = () => {
+    const norm = (document.getElementById('keyInput').value || '').trim().toUpperCase().replace(/\s+/g, '');
+    const h = norm ? sha256Hex(KEY_SALT + norm).slice(0, 12) : '';
+    if (VALID_SET.has(h)) {
+      try { localStorage.setItem(STORE_KEY, '1'); } catch (e) {}
+      document.getElementById('unlockModal').classList.remove('show');
+      refreshUnlockUI();
+      if (state.pendingAction) state.pendingAction();
+    } else {
+      document.getElementById('keyErr').textContent = '兑换码不正确哦，请检查是否有空格或输错字母～';
+    }
+  };
+  document.getElementById('keyInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btnModalOk').click(); });
+
+  applyTheme(THEMES[0], true);
+  refreshUnlockUI();
+}
+init();
+</script>
+</body>
+</html>
