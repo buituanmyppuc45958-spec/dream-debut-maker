@@ -1,536 +1,302 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>梦幻成团排位工坊 · 浪姐/披哥/综艺万能自组成团神器</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EE">
+<title>梦幻成团排位工坊</title>
 <style>
-  :root {
-    --bg: #110d1b;
-    --panel: #1a1528;
-    --panel2: #241d36;
-    --border: rgba(255, 255, 255, 0.11);
-    --text: #f7f4ff;
-    --muted: #b0a8c8;
-    --gold: #ffd782;
-    --accent: #ff4d8d;
-    --accent2: #9b6bff;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(255, 77, 141, 0.18), transparent 36%),
-      radial-gradient(circle at 86% 16%, rgba(155, 107, 255, 0.20), transparent 38%);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 18px 16px 52px;
-  }
-  .wrap { max-width: 1180px; margin: 0 auto; }
-
-  header {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 12px; margin-bottom: 18px;
-    background: rgba(26, 21, 40, 0.90); backdrop-filter: blur(10px);
-    border: 1.5px solid var(--border); border-radius: 22px;
-    padding: 14px 22px; box-shadow: 0 14px 36px rgba(0,0,0,0.35);
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-icon {
-    width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
-    background: linear-gradient(135deg, #ff4d8d, #ffb84d);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; box-shadow: 0 6px 18px rgba(255,77,141,0.38);
-  }
-  h1 { margin: 0; font-size: 20px; letter-spacing: 0.4px; }
-  .subtitle { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
-  .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-  .badge {
-    font-size: 11.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
-    background: rgba(255,215,130,0.12); border: 1px solid rgba(255,215,130,0.35); color: var(--gold);
-  }
-  .badge.rose {
-    background: rgba(255,77,141,0.14); border-color: rgba(255,77,141,0.38); color: #ff8fb8;
-  }
-  .unlock-pill {
-    display: none; font-size: 11.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
-    background: rgba(32,201,151,0.16); color: #63e6be; border: 1px solid rgba(99,230,190,0.45);
-  }
-
-  .grid { display: grid; grid-template-columns: 430px 1fr; gap: 20px; align-items: start; }
-  .panel {
-    background: var(--panel); border: 1.5px solid var(--border); border-radius: 24px;
-    padding: 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.30);
-  }
-  .sec-title {
-    font-size: 14px; font-weight: 800; margin: 0 0 10px;
-    display: flex; align-items: center; gap: 8px; color: #fff;
-  }
-  .num {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: linear-gradient(135deg, #ff4d8d, #ffb84d);
-    color: #180d1d; font-size: 12px; font-weight: 900;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-  .divider { height: 1px; background: var(--border); margin: 14px 0; }
-
-  /* 舞台预设主题 2x2 */
-  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .theme-btn {
-    padding: 10px 11px; border-radius: 14px; border: 1.5px solid var(--border);
-    background: var(--panel2); color: var(--text); text-align: left; cursor: pointer;
-    transition: all 0.16s; position: relative; overflow: hidden;
-  }
-  .theme-btn:hover { border-color: rgba(255,215,130,0.5); }
-  .theme-btn.active {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 2px rgba(255,215,130,0.22), 0 8px 20px rgba(0,0,0,0.3);
-  }
-  .tb-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
-  .tb-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
-  .tb-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-
-  /* 人数选择 */
-  .size-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .size-btn {
-    padding: 9px 4px; border-radius: 12px; border: 1.5px solid var(--border);
-    background: var(--panel2); color: var(--muted); font-size: 13px; font-weight: 800;
-    cursor: pointer; transition: all 0.15s;
-  }
-  .size-btn.active {
-    background: linear-gradient(135deg, rgba(255,77,141,0.28), rgba(255,184,77,0.24));
-    border-color: var(--gold); color: #fff;
-  }
-
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
-  .field { margin-bottom: 9px; }
-  .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-  .field input[type="text"] {
-    width: 100%; padding: 9px 11px; border-radius: 12px;
-    border: 1.5px solid var(--border); background: #130f20;
-    color: #fff; font-size: 13px; font-family: inherit; outline: none;
-  }
-  .field input[type="text"]:focus { border-color: var(--gold); }
-
-  /* 当前选中成员快捷编辑卡（手机/电脑都能一键操作！） */
-  .editor-card {
-    background: linear-gradient(160deg, rgba(255,77,141,0.10), rgba(155,107,255,0.10));
-    border: 1.5px solid rgba(255,215,130,0.32); border-radius: 18px; padding: 13px;
-  }
-  .ed-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
-  .ed-slot-pill {
-    font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 999px;
-    background: linear-gradient(135deg, #ffd782, #ff9f43); color: #221308;
-  }
-  .ed-nav { display: flex; gap: 5px; }
-  .mini-btn {
-    padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
-    background: rgba(255,255,255,0.08); color: #fff; font-size: 12px; font-weight: 800;
-    cursor: pointer; white-space: nowrap;
-  }
-  .mini-btn:hover { background: rgba(255,255,255,0.16); }
-  .mini-btn.gold { background: rgba(255,215,130,0.18); border-color: rgba(255,215,130,0.5); color: var(--gold); }
-
-  .ed-body { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-  .ed-avatar-btn {
-    width: 78px; height: 92px; border-radius: 14px; flex-shrink: 0;
-    border: 2px dashed rgba(255,215,130,0.55); background: #140f22;
-    overflow: hidden; cursor: pointer; position: relative;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-  }
-  .ed-avatar-btn img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-  .ed-avatar-hint {
-    position: absolute; bottom: 0; left: 0; right: 0; padding: 3px 2px;
-    background: rgba(0,0,0,0.68); font-size: 10px; font-weight: 800; color: var(--gold); text-align: center;
-  }
-  .ed-fields { flex: 1; min-width: 0; }
-  .role-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  .role-chip {
-    padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border);
-    background: rgba(255,255,255,0.06); color: var(--muted); font-size: 11px; font-weight: 700;
-    cursor: pointer;
-  }
-  .role-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-  /* 成员快速切换胶囊条 */
-  .member-tabs {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
-  }
-  .m-tab {
-    padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 800;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-  }
-  .m-tab.active { border-color: var(--gold); background: rgba(255,215,130,0.16); color: #fff; }
-  .m-tab.is-c { color: var(--gold); }
-
-  /* 按钮 */
-  .btn-primary {
-    width: 100%; padding: 13px 16px; border: none; border-radius: 15px;
-    background: linear-gradient(135deg, #ff4d8d 0%, #ffb84d 100%);
-    color: #1c0b16; font-size: 14.5px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 10px 24px rgba(255,77,141,0.34); transition: transform 0.15s;
-  }
-  .btn-primary:hover { transform: translateY(-1px); }
-  .btn-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .btn-sub {
-    padding: 10px 8px; border-radius: 13px; border: 1.5px solid rgba(255,215,130,0.38);
-    background: rgba(255,215,130,0.10); color: var(--gold); font-size: 12.5px; font-weight: 800; cursor: pointer;
-  }
-  .btn-sub.purple {
-    border-color: rgba(155,107,255,0.45); background: rgba(155,107,255,0.14); color: #d8c7ff;
-  }
-  .status-msg { margin-top: 9px; font-size: 12.5px; font-weight: 700; color: #63e6be; text-align: center; min-height: 18px; }
-
-  /* 右侧实时成团夜舞台预览区 */
-  .stage-shell {
-    border-radius: 22px; overflow: hidden; position: relative;
-    border: 2px solid rgba(255,215,130,0.28);
-    box-shadow: 0 22px 50px rgba(0,0,0,0.50);
-    padding: 18px 16px 20px;
-    transition: background 0.3s;
-  }
-  .stage-beams {
-    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-  }
-  .beam {
-    position: absolute; top: -20%; width: 34%; height: 140%;
-    background: linear-gradient(180deg, rgba(255,215,130,0.18) 0%, transparent 72%);
-    transform-origin: top center; filter: blur(6px);
-  }
-  .beam.b1 { left: 6%; transform: rotate(-16deg); }
-  .beam.b2 { right: 6%; transform: rotate(16deg); }
-
-  .stage-topbar {
-    position: relative; z-index: 2;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    margin-bottom: 12px;
-  }
-  .st-tip { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,0.80); }
-  .btn-reveal {
-    padding: 7px 13px; border-radius: 999px; border: 1.5px solid rgba(255,215,130,0.65);
-    background: rgba(255,215,130,0.16); color: var(--gold);
-    font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap;
-    transition: transform 0.15s;
-  }
-  .btn-reveal:hover { transform: scale(1.03); background: rgba(255,215,130,0.26); }
-
-  .stage-header { position: relative; z-index: 2; text-align: center; margin-bottom: 16px; }
-  .st-season {
-    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.6px;
-    padding: 4px 14px; border-radius: 999px;
-    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25);
-    margin-bottom: 7px;
-  }
-  .st-group {
-    font-size: 28px; font-weight: 900; letter-spacing: 2px; margin: 0;
-    text-shadow: 0 4px 18px rgba(0,0,0,0.45);
-  }
-  .st-slogan { font-size: 12.5px; opacity: 0.88; margin-top: 5px; letter-spacing: 0.6px; }
-
-  /* 舞台排位布局：C位独占顶层焦点 + 下排自动对称网格 */
-  .stage-rows { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 12px; align-items: center; }
-  .stage-row {
-    display: flex; justify-content: center; flex-wrap: nowrap; gap: 10px; width: 100%;
-  }
-
-  .member-card {
-    position: relative; border-radius: 16px; padding: 8px 7px 9px;
-    background: rgba(255,255,255,0.10); backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(255,255,255,0.22);
-    text-align: center; cursor: pointer;
-    transition: transform 0.22s, border-color 0.2s, opacity 0.35s, box-shadow 0.2s;
-    flex: 1 1 0; max-width: 138px; min-width: 0;
-  }
-  .member-card:hover { transform: translateY(-3px); border-color: rgba(255,215,130,0.75); }
-  .member-card.selected {
-    border-color: #ffd782;
-    box-shadow: 0 0 0 2.5px rgba(255,215,130,0.45), 0 12px 26px rgba(0,0,0,0.42);
-  }
-  .member-card.is-center {
-    max-width: 172px; padding: 10px 10px 11px;
-    background: linear-gradient(170deg, rgba(255,215,130,0.24), rgba(255,77,141,0.16));
-    border: 2px solid rgba(255,215,130,0.85);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
-  }
-  .member-card.reveal-hidden { opacity: 0.08; transform: scale(0.84) translateY(14px); filter: blur(4px); }
-  .member-card.reveal-pop { animation: debutPop 0.55s cubic-bezier(.22,1.32,.36,1) forwards; }
-  @keyframes debutPop {
-    0% { opacity: 0; transform: scale(0.75) translateY(18px); }
-    60% { opacity: 1; transform: scale(1.06) translateY(-4px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .mc-rank {
-    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
-    font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
-    background: #1b142a; border: 1px solid rgba(255,255,255,0.35); color: #fff;
-    white-space: nowrap;
-  }
-  .member-card.is-center .mc-rank {
-    background: linear-gradient(135deg, #ffe28a, #ff9f43); color: #241305; border: none;
-    font-size: 11px; padding: 2px 11px;
-  }
-
-  .mc-photo {
-    width: 100%; aspect-ratio: 3 / 3.5; border-radius: 12px; overflow: hidden;
-    margin-top: 4px; position: relative;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.22);
-  }
-  .mc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
-  .mc-monogram {
-    width: 100%; height: 100%; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 3px;
-  }
-  .mc-mono-ch { font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,0.35); }
-  .member-card.is-center .mc-mono-ch { font-size: 36px; }
-  .mc-mono-tip { font-size: 9.5px; font-weight: 700; opacity: 0.78; padding: 2px 6px; border-radius: 999px; background: rgba(0,0,0,0.28); }
-
-  .mc-name {
-    font-size: 13px; font-weight: 900; margin-top: 6px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .member-card.is-center .mc-name { font-size: 15px; color: #fff7d6; }
-  .mc-role {
-    display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 800;
-    padding: 2px 7px; border-radius: 999px;
-    background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.92);
-    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-
-  .stage-footer {
-    position: relative; z-index: 2; margin-top: 16px; padding-top: 10px;
-    border-top: 1px solid rgba(255,255,255,0.14);
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; opacity: 0.78;
-  }
-
-  .guide-card {
-    margin-top: 14px; background: rgba(255,215,130,0.07); border: 1px solid rgba(255,215,130,0.22);
-    border-radius: 16px; padding: 12px 14px; font-size: 12px; line-height: 1.7; color: #d7cee8;
-  }
-
-  /* 解锁弹窗 */
-  .modal-mask {
-    position: fixed; inset: 0; background: rgba(8, 6, 16, 0.72);
-    backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
-    z-index: 9999; padding: 16px;
-  }
-  .modal-mask.show { display: flex; }
-  .modal-card {
-    width: 100%; max-width: 410px; background: #1d172e; border: 2px solid rgba(255,215,130,0.45);
-    border-radius: 24px; padding: 24px 20px 20px; text-align: center;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
-  }
-  .modal-input {
-    width: 100%; padding: 13px; border-radius: 14px; border: 2px solid rgba(255,215,130,0.35);
-    background: #120e1e; color: #fff; font-size: 16px; font-weight: 800;
-    text-align: center; letter-spacing: 1.2px; text-transform: uppercase; outline: none; margin: 12px 0 8px;
-  }
-  .modal-input:focus { border-color: var(--gold); }
-  .modal-err { color: #ff6b81; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 10px; }
-  .modal-btns { display: flex; gap: 10px; }
-  .modal-btns button { flex: 1; padding: 12px; border-radius: 14px; font-weight: 800; cursor: pointer; }
-  .m-cancel { border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: var(--muted); }
-  .m-ok { flex: 2 !important; border: none; background: linear-gradient(135deg, #ff4d8d, #ffb84d); color: #1c0b16; font-size: 14.5px; }
-
-  .mobile-bar { display: none; }
-
-  @media (max-width: 920px) {
-    body { padding: 10px 10px 92px; }
-    header { padding: 11px 13px; border-radius: 18px; margin-bottom: 12px; }
-    .brand-icon { width: 36px; height: 36px; font-size: 18px; }
-    h1 { font-size: 16px; }
-    .subtitle { font-size: 11.5px; }
-    .grid { display: flex; flex-direction: column; gap: 13px; }
-    .panel-preview { order: -1; }
-    .panel { padding: 13px; border-radius: 20px; width: 100%; }
-    .stage-shell { padding: 13px 10px 15px; }
-    .st-group { font-size: 22px; }
-    .stage-row { gap: 6px; }
-    .member-card { padding: 6px 4px 7px; border-radius: 12px; }
-    .member-card.is-center { max-width: 138px; padding: 8px 7px 9px; }
-    .mc-name { font-size: 11.5px; }
-    .mc-role { font-size: 9px; padding: 1px 5px; }
-    .mc-mono-ch { font-size: 22px; }
-    .desktop-actions { display: none; }
-    .mobile-bar {
-      display: flex; gap: 7px; position: fixed; left: 0; right: 0; bottom: 0;
-      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(20, 15, 32, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); z-index: 900;
-    }
-    .mb-btn {
-      flex: 0 0 auto; padding: 11px 11px; border-radius: 13px;
-      border: 1px solid rgba(255,215,130,0.42); background: rgba(255,215,130,0.12);
-      color: var(--gold); font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .mb-main {
-      flex: 1; padding: 11px 10px; border-radius: 13px; border: none;
-      background: linear-gradient(135deg, #ff4d8d, #ffb84d); color: #1c0b16;
-      font-size: 13px; font-weight: 900; cursor: pointer;
-    }
-  }
-  @media (max-width: 480px) {
-    .field-row { grid-template-columns: 1fr; gap: 0; }
-  }
+:root {
+  color-scheme: light;
+  --paper: #f6f3ee;
+  --sheet: #fffdf8;
+  --ink: #2b2926;
+  --muted: #655e55;
+  --line: #ded5c9;
+  --rust: #9a463b;
+  --serif: "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .42; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--rust); outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+svg { width: 17px; height: 17px; flex: none; }
+.ico { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wrap { width: min(1152px, calc(100% - 56px)); margin-inline: auto; }
+.mast { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 0 15px; border-bottom: 1px solid #c9beb0; }
+.brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.brand-mark { display: grid; place-items: center; width: 42px; height: 42px; flex: none; background: #31302b; color: #fffaf0; }
+.brand-mark svg { width: 25px; height: 25px; }
+.brand h1 { margin: 4px 0 0; font: 600 clamp(17px, 2.6vw, 26px)/1.14 var(--serif); letter-spacing: .07em; }
+.brand small, .eyebrow { color: var(--muted); font: 11px/1.2 var(--mono); letter-spacing: .14em; }
+.top-unlock { flex: none; }
+.workbench { display: grid; grid-template-columns: minmax(290px, 354px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; padding-block: 23px 32px; }
+.controls { min-width: 0; }
+.sheet { background: var(--sheet); border: 1px solid var(--line); padding: 14px 15px 15px; margin-bottom: 11px; }
+.section-title { display: flex; justify-content: space-between; align-items: baseline; column-gap: 8px; margin-bottom: 11px; }
+.section-title h2, .stage-heading h2 { margin: 0; font: 600 18px/1.1 var(--serif); letter-spacing: .06em; }
+.choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.choice { display: flex; align-items: center; text-align: left; gap: 7px; padding: 5px 6px; min-width: 0; min-height: 43px; background: #faf7f1; border: 1px solid #e3dbd0; }
+.choice strong { display: block; font-size: 12px; font-weight: 650; }
+.choice small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+.choice[aria-pressed="true"], .chip[aria-pressed="true"] { border-color: var(--rust); background: #f1e6dc; color: #6d352d; }
+.swatch { display: grid; place-items: center; width: 29px; height: 31px; border: 1px solid #534b3933; background: var(--tone) center/cover; flex: none; }
+.swatch svg { width: 16px; height: 16px; }
+.palette-head { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; }
+.palette-head output { color: var(--muted); }
+.palette { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 3px; }
+.color { display: grid; place-items: center; min-height: 37px; border: 1px solid transparent; background: transparent; padding: 4px; }
+.color b { width: 17px; height: 17px; border-radius: 50%; background: var(--tone); }
+.color[aria-pressed="true"] { border-bottom-color: var(--rust); }
+.color[aria-pressed="true"] b { outline: 1px solid var(--tone); outline-offset: 3px; }
+.sizes { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin-bottom: 10px; }
+.chip, .btn { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 37px; border: 1px solid #cfc4b6; background: var(--sheet); padding: 5px 10px; font-size: 12px; text-align: center; }
+.btn:hover:not(:disabled), .chip:hover { border-color: var(--rust); }
+.btn.primary { background: #322f2a; border-color: #322f2a; color: #fffaf1; }
+.btn.quiet { background: transparent; }
+.fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.field { min-width: 0; display: grid; gap: 3px; font-size: 11px; color: var(--muted); }
+.field.wide { grid-column: 1/-1; }
+.field input, .field select { width: 100%; min-width: 0; min-height: 37px; padding: 5px 7px; border: 1px solid #dcd2c5; border-radius: 0; background: #fffdf9; font-size: 14px; }
+.member-tabs { display: grid; grid-template-columns: repeat(auto-fit,minmax(39px,1fr)); gap: 4px; margin-bottom: 9px; }
+.member-tabs .chip { padding-inline: 3px; font-family: var(--mono); }
+.editor-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; margin-top: 8px; }
+.editor-actions .btn { padding-inline: 5px; }
+.stage-region { min-width: 0; }
+.stage-heading { max-width: 586px; margin: 0 auto 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stage-heading h2 { margin-top: 3px; }
+.stage-tool { display: flex; gap: 5px; }
+.stage-tool .btn { white-space: nowrap; }
+.stage-surface { margin-inline: auto; width: 100%; max-width: 586px; }
+.proof { background: #e9e2d7; border: 1px solid #d4cabe; padding: 13px; box-shadow: 0 14px 32px -26px #554a37a0; }
+.stage { position: relative; isolation: isolate; aspect-ratio: 3/4; overflow: hidden; background: #e9ddcd; box-shadow: 0 3px 9px #372b201f; }
+.stage-base, .stage-cards, .flash, .curtain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-cards { z-index: 1; }
+.member { position: absolute; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; overflow: visible; }
+.member canvas { position: absolute; pointer-events: none; display: block; max-width: none; }
+.member:focus-visible { z-index: 3; outline: 2px solid var(--accent); outline-offset: 4px; }
+.member:hover::after { content: ""; position: absolute; inset: 0; outline: 1px solid var(--accent); outline-offset: 2px; pointer-events: none; }
+.reveal-fog { position: absolute; inset: 12% 4% 20%; opacity: 0; background: #fff9ec; pointer-events: none; }
+.flash, .curtain { z-index: 5; opacity: 0; pointer-events: none; }
+.flash { background: #fffbef; }
+.curtain { background: #f4ede1; }
+.curtain-rule { position: absolute; z-index: 6; left: 9%; right: 9%; top: 20.4%; height: 1px; background: var(--accent); opacity: 0; transform-origin: left; pointer-events: none; }
+.export-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+.export-bar small { font: 10px/1.35 var(--mono); color: var(--muted); letter-spacing: .05em; }
+.export-buttons { display: flex; gap: 5px; }
+.mobile-bar { display: none; }
+.toast { position: fixed; z-index: 10; right: 18px; bottom: 18px; max-width: calc(100vw - 36px); padding: 9px 13px; border: 1px solid #51473e; background: #332f29; color: #fffbf4; font-size: 12px; pointer-events: none; }
+.toast:empty { visibility: hidden; }
+@media (min-width: 761px) {
+  .stage-heading, .stage-surface { max-width: min(586px, max(440px, calc(75svh - 136px))); }
+}
+dialog { color: var(--ink); background: var(--sheet); margin: auto; width: min(475px,calc(100% - 28px)); max-height: calc(100% - 26px); padding: 17px; border: 1px solid #c8baaa; box-shadow: 0 25px 90px #35291d5c; overflow: auto; }
+dialog::backdrop { background: #332d26a0; }
+.dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 8px; margin-bottom: 11px; }
+.dialog-head h2 { margin: 3px 0 0; font: 600 22px/1.2 var(--serif); letter-spacing: .04em; }
+.close { width: 37px; padding: 0; }
+.dialog-copy { margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fortune-status { margin: 7px 0 0; font-size: 12px; color: var(--muted); }
+.fortune-status:empty { display: none; }
+.error { color: #9e362c; margin: 6px 0 0; font-size: 12px; }
+.pack { overflow: hidden; position: relative; margin: 6px auto 0; width: min(278px,100%); min-height: 277px; background: #dce0e6 center/cover; color: #202838; text-align: center; border: 1px solid #b6bac4; box-shadow: 0 11px 18px #2d3a562b; }
+.pack::after { content: ""; position: absolute; inset: 7px; pointer-events: none; border: 1px solid #58617360; }
+.pack h3 { margin: 41px 8px 12px; font: 500 28px/1 Georgia,serif; letter-spacing: .18em; }
+.pack small { font: 10px var(--mono); letter-spacing: .14em; }
+.pack-seal { display: grid; place-items: center; width: 100%; min-height: 55px; background: #f4f5f898; border: 0; border-block: 1px dashed #555d71; margin-top: 11px; font-size: 12px; color: #252b3b; touch-action: none; }
+.pack-cursor { display: inline-flex; gap: 7px; align-items: center; pointer-events: none; }
+.pack-id { display: block; margin-top: 17px; padding-bottom: 12px; }
+.fortune-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 9px 12px; background: #efe8dc; }
+.charm-rig { border: 0; background: none; position: relative; display: grid; justify-items: center; padding: 0 2px; width: 100%; transform-origin: 50% 4px; }
+.clasp { width: 64px; height: 79px; object-fit: contain; display: block; z-index: 1; margin-bottom: -10px; }
+.acrylic { position: relative; display: grid; grid-template-rows: minmax(0,1fr) auto; gap: 2px; width: min(125px,100%); aspect-ratio: 4/5; overflow: hidden; padding: 6px 6px 5px; border: 3px solid #fffdf8; outline: 1px solid #a69d916b; border-radius: 11px; box-shadow: inset 0 0 0 1px #9a8b7942, 3px 7px 10px #4a3c2c2e; background: #fffef89c; }
+.acrylic img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 1/1; object-fit: cover; object-position: center 18%; border-radius: 5px; }
+.acrylic img[data-cutout="true"] { object-fit: contain; }
+.acrylic-name { font: 11px/1.4 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slip { min-width: 0; min-height: 177px; background: #fcf4e5 center/cover; border: 1px solid #d7c2a6; padding: 10px; box-shadow: 2px 5px 12px #39271a2c; }
+.slip .eyebrow { color: #a1392e; }
+.slip h3 { font: 600 20px/1.2 KaiTi,"Kaiti SC",var(--serif); margin: 7px 0 11px; }
+.slip p { min-height: 45px; margin: 9px 0 5px; font: 16px/1.5 KaiTi,"Kaiti SC",var(--serif); }
+.ink-rule { height: 1px; background: #ab5244; }
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 24px); }
+  .mast { padding-block: 9px; gap: 6px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 36px; height: 36px; }
+  .brand-mark svg { width: 22px; height: 22px; }
+  .brand h1 { letter-spacing: .03em; }
+  .brand small, .eyebrow { font-size: 9px; }
+  .top-unlock { padding-inline: 6px; font-size: 11px; }
+  .workbench { display: flex; flex-direction: column; gap: 12px; padding-top: 9px; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .stage-region { order: -1; width: 100%; }
+  .controls { width: 100%; display: flex; flex-direction: column; }
+  .sheet { padding: 12px; }
+  .editor { order: -1; }
+  .editor:focus { outline: 1px solid #ad725e; outline-offset: 2px; }
+  .stage-tool .btn { padding: 4px 6px; font-size: 11px; }
+  .stage-heading h2 { font-size: 16px; }
+  .stage-tool { gap: 4px; }
+  .proof { padding: 7px; }
+  .export-bar { display: none; }
+  .mobile-bar { display: grid; position: fixed; z-index: 7; bottom: 0; inset-inline: 0; grid-template-columns: .8fr 1.08fr 1.1fr; gap: 5px; border-top: 1px solid #cdbfb0; background: #f6f3ee; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); }
+  .mobile-bar .btn { min-height: 44px; padding-inline: 2px; font-size: 11px; }
+  .mobile-bar svg { width: 14px; height: 14px; }
+  .toast { right: 12px; bottom: calc(65px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); }
+  .field input, .field select { font-size: 16px; }
+}
+@media (max-width: 355px) {
+  .stage-tool svg { display: none; }
+  .brand small { letter-spacing: .06em; }
+  .mobile-bar svg { display: none; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <div class="brand-icon">👑</div>
-      <div>
-        <h1>梦幻成团排位工坊 · 万能自组成团神器</h1>
-        <p class="subtitle">浪姐 / 披哥 / 侦探综艺 / 男女团自组 · 手机点卡片直接换图改 C 位 · 一键生成成团夜舞台海报 & 揭晓动画</p>
-      </div>
-    </div>
-    <div class="badges">
-      <span class="badge">3 / 5 / 7 / 9 人团</span>
-      <span class="badge rose">4 套综艺舞台</span>
-      <span class="unlock-pill" id="unlockBadge">✓ 已解锁无水印 + 壁纸</span>
-    </div>
-  </header>
-
-  <div class="grid">
-    <!-- 左侧控制台 -->
-    <div class="panel panel-controls">
-      <div class="sec-title"><span class="num">1</span> 选综艺舞台皮肤</div>
-      <div class="theme-grid" id="themeGrid"></div>
-
-      <div class="divider"></div>
-      <div class="sec-title"><span class="num">2</span> 成团人数 & 团名宣言</div>
-      <div class="size-row" id="sizeRow" style="margin-bottom:10px;"></div>
-      <div class="field-row">
-        <div class="field">
-          <label>团名（支持中英文）</label>
-          <input type="text" id="inGroupName" value="星光乘风团" maxlength="16">
-        </div>
-        <div class="field">
-          <label>节目 / 赛季小标</label>
-          <input type="text" id="inSeason" value="2026 乘风破浪成团夜" maxlength="20">
-        </div>
-      </div>
-      <div class="field">
-        <label>成团宣言 / 口号</label>
-        <input type="text" id="inSlogan" value="顶峰相见 · 每一束光都由你我亲自定义" maxlength="28">
-      </div>
-
-      <div class="divider"></div>
-      <div class="sec-title"><span class="num">3</span> 编辑团员（点右边舞台卡片也能切！）</div>
-      <div class="member-tabs" id="memberTabs"></div>
-
-      <div class="editor-card" id="editorCard">
-        <div class="ed-head">
-          <span class="ed-slot-pill" id="edSlotPill">👑 NO.1 · C位担当</span>
-          <div class="ed-nav">
-            <button class="mini-btn gold" id="btnMakeCenter" title="一键与当前 C 位互换">👑 设为C位</button>
-            <button class="mini-btn" id="btnMoveLeft" title="往前移一位">⬅</button>
-            <button class="mini-btn" id="btnMoveRight" title="往后移一位">➡</button>
-          </div>
-        </div>
-        <div class="ed-body">
-          <div class="ed-avatar-btn" id="btnUploadPhoto" title="点击上传照片">
-            <input type="file" id="fileAvatar" accept="image/*" style="display:none;">
-            <img id="edPreviewImg" style="display:none;" alt="">
-            <div id="edPreviewMono" style="text-align:center;">
-              <div id="edMonoChar" style="font-size:26px;font-weight:900;">星</div>
-              <div style="font-size:10px;color:var(--muted);">点我传照片</div>
-            </div>
-            <div class="ed-avatar-hint" id="edPhotoHint">📷 换照片</div>
-          </div>
-          <div class="ed-fields">
-            <div class="field" style="margin-bottom:7px;">
-              <label>成员昵称 / 姓名</label>
-              <input type="text" id="edName" maxlength="10" placeholder="输入成员名字">
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label>团内担当（可手填或点下方标签）</label>
-              <input type="text" id="edRole" maxlength="10" placeholder="如：C位 / 大主唱">
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <div class="role-chips" id="roleChips"></div>
-          <button class="mini-btn" id="btnClearPhoto" style="display:none;flex-shrink:0;">清照片</button>
-        </div>
-      </div>
-
-      <div class="desktop-actions" style="margin-top:14px;">
-        <button class="btn-primary" id="btnExportPoster">
-          <span id="btnPosterTxt">📸 导出 3:4 成团夜海报（免费体验）</span>
-        </button>
-        <div class="btn-row2">
-          <button class="btn-sub" id="btnExportClean">🔓 无水印高清 3:4 海报</button>
-          <button class="btn-sub purple" id="btnExportWall">📱 9:16 手机应援壁纸</button>
-        </div>
-      </div>
-      <div class="status-msg" id="statusMsg"></div>
-    </div>
-
-    <!-- 右侧实时成团夜舞台 -->
-    <div class="panel panel-preview">
-      <div class="stage-shell" id="stageShell">
-        <div class="stage-beams"><div class="beam b1"></div><div class="beam b2"></div></div>
-        <div class="stage-topbar">
-          <span class="st-tip">✨ 点击任意成员卡即可改名 / 传照片 / 换 C 位</span>
-          <button class="btn-reveal" id="btnReveal">🎬 揭晓动画</button>
-        </div>
-        <div class="stage-header">
-          <div class="st-season" id="stSeason">2026 乘风破浪成团夜</div>
-          <h2 class="st-group" id="stGroup">星光乘风团</h2>
-          <div class="st-slogan" id="stSlogan">顶峰相见 · 每一束光都由你我亲自定义</div>
-        </div>
-        <div class="stage-rows" id="stageRows"></div>
-        <div class="stage-footer">
-          <span id="stFooterLeft">★ 梦幻成团排位工坊 · 自由定制你的理想团</span>
-          <span id="stCountBadge">7 人成团</span>
-        </div>
-      </div>
-
-      <div class="guide-card">
-        <b>🔥 小红书爆款玩法指南（手机/电脑都能 1 分钟出图）：</b><br>
-        · <b>自组理想团晒图</b>：选好「浪姐 / 披哥 / 侦探 / 星河」舞台，点卡片直接从相册选图、一键设 C 位，导出 3:4 高清海报发帖求同担投票！<br>
-        · <b>录屏发成团揭晓视频</b>：点舞台右上角 <b>「🎬 揭晓动画」</b>，所有成员按成团夜顺序逐一聚光灯闪亮登场，手机录屏配 BGM 秒变热帖！
-      </div>
-    </div>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-brand" viewBox="0 0 24 24"><path d="M4 3.5h12v15H4zM16 6h4v15H8v-2.5M7 14l3-4 3 4M7 16h6"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 5v14m10-14v14M3 10h4m-4 4h4m10-4h4m-4 4h4"/></symbol>
+  <symbol id="i-kpop" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7q0 5-4 5 4 0 4 5 0-5 4-5-4 0-4-5z"/></symbol>
+  <symbol id="i-magazine" viewBox="0 0 24 24"><path d="m4 5 14-2 2 16-14 2zM7 7l8-1 1 8-8 1zm2 10 6-.8"/></symbol>
+  <symbol id="i-gallery" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM6 8h12v8H6zm3 13h6"/></symbol>
+  <symbol id="i-reveal" viewBox="0 0 24 24"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6"/></symbol>
+  <symbol id="i-slip" viewBox="0 0 24 24"><path d="M8 4h11v15H8zM5 8H3v13h11v-2M11 8h5m-5 4h5m-5 4h3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 5h4m-3 14h2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="5" y="10" width="14" height="11" rx="1.5"/><path d="M12 14v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 4-4 3 3 4-5 7 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header class="mast wrap">
+  <div class="brand">
+    <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-brand"/></svg></span>
+    <div><small>DEBUT WORKS</small><h1>梦幻成团排位工坊</h1></div>
   </div>
-</div>
-
-<!-- 手机吸底操作栏 -->
-<div class="mobile-bar">
-  <button class="mb-btn" id="btnMobReveal">🎬 揭晓</button>
-  <button class="mb-btn" id="btnMobWall" style="border-color:rgba(155,107,255,0.5);background:rgba(155,107,255,0.16);color:#dfd0ff;">📱 壁纸</button>
-  <button class="mb-main" id="btnMobPoster"><span id="btnMobPosterTxt">📸 存成团海报</span></button>
-</div>
-
-<!-- 解锁弹窗 -->
-<div class="modal-mask" id="unlockModal">
-  <div class="modal-card">
-    <div style="font-size:36px;">👑</div>
-    <h3 style="margin:6px 0 8px;font-size:19px;color:#fff;">输入专属兑换码 · 解锁全套无水印</h3>
-    <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.6;">
-      排位、传照片、播揭晓动画和带标体验海报全部免费试玩！<br>
-      输入订单兑换码一次解锁，即可<b>永久无限次导出无水印 3:4 成团夜超清海报 + 9:16 手机应援壁纸</b> ✨
-    </p>
-    <input class="modal-input" id="keyInput" placeholder="例如：DEBUT-XXXX-XXXX" maxlength="20" autocomplete="off">
-    <div class="modal-err" id="keyErr"></div>
-    <div class="modal-btns">
-      <button class="m-cancel" id="btnModalCancel">先再玩玩</button>
-      <button class="m-ok" id="btnModalOk">验证并立即导出</button>
+  <button type="button" class="btn quiet top-unlock" id="unlock"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>兑换无水印</span></button>
+</header>
+<main class="workbench wrap">
+  <aside class="controls" aria-label="排位设置">
+    <section class="sheet">
+      <div class="section-title"><h2>选择材质</h2></div>
+      <div class="choice-grid" id="themeChoices" aria-label="周边主题"></div>
+      <div class="palette-head"><span>应援色</span><output id="accentName"></output></div>
+      <div class="palette" id="palette" role="group" aria-label="应援色"></div>
+    </section>
+    <section class="sheet">
+      <div class="section-title"><h2>成团阵容</h2></div>
+      <div class="sizes" id="sizes" role="group" aria-label="成团人数"></div>
+      <div class="fields">
+        <label class="field"><span>团名</span><input id="groupName" maxlength="22" value="初光放映厅"></label>
+        <label class="field"><span>场次</span><input id="edition" maxlength="26" value="2026 成团纪念专刊"></label>
+        <label class="field wide"><span>应援语</span><input id="dedication" maxlength="35" value="把一起发光的日子，留在这里。"></label>
+      </div>
+    </section>
+    <section class="sheet editor" id="editor" tabindex="-1" aria-labelledby="editorTitle">
+      <div class="section-title"><h2 id="editorTitle">成员编辑</h2><span id="editorPosition" class="eyebrow"></span></div>
+      <div class="member-tabs" id="memberTabs" role="group" aria-label="编辑成员"></div>
+      <div class="fields">
+        <label class="field"><span>成员名</span><input id="memberName" maxlength="16"></label>
+        <label class="field"><span>担当</span><input id="memberRole" maxlength="16" list="roleOptions"><datalist id="roleOptions">
+          <option value="队长"><option value="主唱"><option value="主舞"><option value="说唱"><option value="门面"><option value="全能"><option value="忙内">
+        </datalist></label>
+      </div>
+      <input type="file" accept="image/*" id="portraitFile" hidden>
+      <div class="editor-actions">
+        <button type="button" class="btn" id="upload"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg>上传照片</button>
+        <button type="button" class="btn" id="makeCenter">空降 C 位</button>
+        <button type="button" class="btn" id="moveLeft"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>向前调序</button>
+        <button type="button" class="btn" id="moveRight">向后调序<svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button type="button" class="btn quiet" id="removePhoto" hidden>清除照片</button>
+      </div>
+    </section>
+  </aside>
+  <section class="stage-region" aria-labelledby="stageTitle">
+    <header class="stage-heading">
+      <div><div class="eyebrow" id="stageEdition">PRINT PROOF</div><h2 id="stageTitle">成团试印</h2></div>
+      <div class="stage-tool">
+        <button type="button" class="btn quiet" id="showFortune"><svg class="ico" aria-hidden="true"><use href="#i-slip"/></svg>抽上上签</button>
+        <button type="button" class="btn quiet" id="reveal"><svg class="ico" aria-hidden="true"><use href="#i-reveal"/></svg>揭晓仪式</button>
+      </div>
+    </header>
+    <div class="stage-surface">
+      <div class="proof">
+        <div class="stage" id="stage" aria-label="成团海报预览">
+          <canvas class="stage-base" id="stageBase" width="1080" height="1440" aria-hidden="true"></canvas>
+          <div class="stage-cards" id="stageCards"></div>
+          <div class="flash" id="flash" aria-hidden="true"></div>
+          <div class="curtain" id="curtain" aria-hidden="true"></div>
+          <div class="curtain-rule" id="curtainRule" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="export-bar">
+        <small>PNG / 1080 PX</small>
+        <div class="export-buttons">
+          <button type="button" class="btn" data-export="wallpaper"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>9:16 锁屏壁纸</button>
+          <button type="button" class="btn primary" data-export="poster"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>存 3:4 成团海报</button>
+        </div>
+      </div>
     </div>
+  </section>
+</main>
+<nav class="mobile-bar" aria-label="舞台操作">
+  <button type="button" class="btn quiet" id="mobileReveal"><svg class="ico" aria-hidden="true"><use href="#i-reveal"/></svg>揭晓仪式</button>
+  <button type="button" class="btn" data-export="wallpaper"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>9:16 锁屏壁纸</button>
+  <button type="button" class="btn primary" data-export="poster"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>存 3:4 成团海报</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="keyDialog" aria-labelledby="keyTitle">
+  <div class="dialog-head"><h2 id="keyTitle">兑换无水印</h2><button type="button" class="btn close" data-close aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <p class="dialog-copy">输入已有兑换码，可保存无水印海报和锁屏壁纸。</p>
+  <form id="keyForm">
+    <label class="field"><span>兑换码</span><input id="keyInput" maxlength="25" placeholder="DEBUT-XXXX-XXXX" autocomplete="off" spellcheck="false"></label>
+    <p class="error" id="keyError" role="alert"></p>
+    <div class="dialog-actions"><button type="submit" class="btn primary" id="redeem">立即兑换</button></div>
+  </form>
+</dialog>
+<dialog id="packDialog" aria-labelledby="packTitle">
+  <div class="dialog-head"><h2 id="packTitle">撕开首发卡包</h2><button type="button" class="btn close" data-close aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="pack" id="pack">
+    <button type="button" class="pack-seal" id="packSeal"><span class="pack-cursor" id="packCursor">向右滑动或点击撕开<svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></span></button>
+    <h3>DEBUT<br>FIRST PRESS</h3>
+    <small>PHOTO CARD COLLECTION</small>
+    <small class="pack-id" id="packID"></small>
   </div>
-</div>
-
+</dialog>
+<dialog id="fortuneDialog" aria-labelledby="fortuneTitle">
+  <div class="dialog-head"><div><div class="eyebrow">DEBUT WORKS</div><h2 id="fortuneTitle">挂件与上上签</h2></div><button type="button" class="btn close" data-close aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="fortune-layout">
+    <button type="button" class="charm-rig" id="charmRig" aria-label="轻摇 C 位挂件">
+      <img alt="" class="clasp" id="clasp">
+      <span class="acrylic"><img alt="" id="charmPortrait"><span id="charmName" class="acrylic-name"></span></span>
+    </button>
+    <article class="slip" id="slip"><span class="eyebrow" id="slipNumber"></span><h3>今日追星上上签</h3><div class="ink-rule"></div><p id="slipMessage" aria-live="polite"></p></article>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" class="btn" id="reroll">再抽一签</button>
+    <button type="button" class="btn primary" id="saveFortune"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>存 3:4 挂件纪念图</button>
+  </div>
+  <p class="fortune-status" id="fortuneStatus" role="status"></p>
+</dialog>
+<script src="./assets/anime.umd.min.js"></script>
+<script src="./assets/material_pack.js"></script>
 <script>
+"use strict";
+
 const KEY_SALT = "DreamDebutMaker2026#StageV1!";
-const VALID_HASH_PACK = "a612f4f6daa484d264cd24b8bc2cccf808e62c66499f3f936f783ba0ded59bd10c8fce806158a9489d86ca22f2622e50342cc07c35af99a2429983d532dd4516c63076e7ef39ab3f5ee132acff5869b13873c21ebd36e284961865e6c05b1b85ac54a49972badd6011044c74ddcb6f3c84d0fcbf40f55c3a01ef4c9ae7b7757c83609d7ccea1e15cada27d29a5c7a55c3845318b75560da54df79f138d0e6c2f6e61eca720b47b3b335d94a966009b793bab8764755382f2039d47e92d2186e89f124ed56e8a74aff5f4294f521cc6b8d6329594fb819f8b3693e25f1d0464d5eb2f9ed839d59a2dc97ea63e391b4f602e3466d84749f30fe9f6e639517ded110fac24f744440d51ccfb3a6a2c540f4e21ff1255d8c54fecdc4a25e0afd28535257e9b506ce388a9dadb549d219373ae2623680a60a3a22982bba28929887741ddb98c043e9d8adefff3d3afc3ab874e06eb31044b52a0c93613486648b93ec56d7b0950b4c893d360ac49cd4fed99e4ba5aeefdae644b9d3caff6aa10579931f5e8f0b2d7356e79d1045a77e602300d7a7ac8758dd84bdb7427b8ff5ab6d70559a8ce7462390b21c8ea25a12461a453a2d6067922b0f289751aeff663002a5b726b254212f8a86a09088f34c16a694258ddbd3855678c33d94885c42ba2c6dc43bf9873e45e8f58c3144223470cca245e90d5d6b5d44aa1a1af121fcf400a496851bd9b81bfa1b715b5612ba2b877d067d216a40bb36a805e61e1436eb11520d5eb937304d9f6803bd23c32d8b6c458e98ecead8f6266d0fe990052530bbe002abc49809c31977ea46d1151475355ab72fc6436f384b9d19a6c4b06d94808f02146df66a30108e049c1f338b41cc9cd4f647b011ac2617aedcf0e6d0f2f548061fdbe5fe079752b68eec6f64cca9042e44a94ca0e0602394d61d61d45f29faa6cd427454e8e7314b174a85ca8a996cbba39b71e7071b6ccf8b77e08f5f0b5d985b3fec08cb8baf3511ba24d78b02174ce6ef650957f5df5e1e9188c9e8225e7ce7df05f4d6bbbfe7d2890675df33287433c0b6ffaff9e2906eb9f53b061d4678ccd30834389d0d8d8e020ba11ec185f60df39ddec03a234206f46fb55fb9ef18069c9112a16ef62b84adc84435a3c06571c6059a5f7b80ca5e0bc0d44d69fe2c7e590a1fa42a30e6367381b6ebcad15a4390f3875ec5fd17df739d9774c90439b00aba5066b5da3da05fc0eb8b024d4372d21eadf5a2fdfde562d410be560d83e77773c8c0fe78032e2bc764beb231be51feb7313fb52ab796e0e974074504cb6ced186c4d73d37c11f333edb34fb2697ae30f8cc8edbeaae7562c0b64ee353ebdf69682911d5bfc0fd68587414f43736bf1074c7a677a58a0ad2acc88f8f8ed1f4c2bd8dba69f298c55ecbdad542e60250282936c9d7fb00e8aa5c14620273e5ae849ed9484aa2735a47875a3492b006e8cd815e8556d84bb4fa2b013a492cd11e875bd26ab42dea8560698ad889e9650bc38a4cdaf9d93151d82d38cb20bee86076b0d9d302f4eeecc3e2f7f16e8e1e49623c9eb6e3ddb90bac142d8369a445c11b0f82242fc2932a9c506a6b63421f6cb79f9452ea00a302a709511e30a6b4f1a9741d5bd5c2668845a320736de243c43c7c1d563b56cdd57db6af90db8417d36500df78e2430c0922216e5a6e8762c5d074ea646c2a64ea7901ee3337d8f5f90d7f8b8c5fd8bd3a211ee31ea9e17d64690b19d3511c3509e489b9a712fd5ab7d185ebd08e57927fc011f5c1c66928e75ca9343ff6c87fb7e0b005f6b8315bb9de87f3cc2105edf634c1d2ac19304f215debafc6fc35e5df4af03fd82e4ec97b9430480d35d2e37066a4e416f047a6d2d23ffc0049a47ff922dad80a42b9d9051be3da3c92cf6b17a338e51d99ed3eb1363e9db960f7659613f55c304198348cb64a8f752ecb40fb0592bad59deb07b1e0a47e056a44ad8efb5b25a9be3626b5ceb145c2a023f37502b48266a135a86631121ee4e8b638d2ba0405d0d4bfca03c4a83b25409b8e5e45494b1fda09a83edb1d99301435fe04f25c954b86a69b08c9e84cf11c1f03b03118306c418939f30c0aa2ee3fab87004c3ef21077a50e0a9a7f8664f9946523c5205083ee019a7773c9e06589487316fcb98ff4008d96809ea1f6fe53f8139837d20c0cda56b9e6174537d25c3caceb1d623fab724142261f617e2f20084bee5da2a7bc5211d67b8e9a9a12ce96b04ee96c791ecd0ad67c05a1b5a50ca58433b605130f1ef1bfe586dcd5d7c9db3e26af9255aabbf942a3924e4d4b2c88fcf5a930dbbc367fbffa937c4a899a283af01bdf7e976971feab441ce267e0ea70b41c3ecd1cb841406af1ac1b653f243d4000a30942c2fb111bd8e8a7daf1de0e88d3bd707a1b1671e940f70ab49e4fb9316c20733d6a781009746ea2f120af3971f0b5f6ab1933f06f6132558bc3d2d61a36e3271e245c14c3f8e7d287e5921c04d5691492c78ceabbd2e021272e597d0fc5fb67139cca4fb840f0de6bcc14adc50f994754be77152cf992d47eb1a6076a73056624533560c7c9bcaac7a724e22cb852b8bb86776442cb190a5163450e037ecf49d289c0e7d73971a37c1e210f5a5fab8a51ce01925a1f7a6bfea4cf5d3977d69cdb5403141a936c60d69d1ab8589c74b1f2c7adfb811a9532c3d9ec23fc25a1c458e1d0e5bde5f16460d8537e2919889ae505ce7ec26619e98f0b9d5152911771d2c6b20f1516a36f17784d49a30a998006ea4bd24148f812084b0b6287ad3fa88d6477f9d216eb79d0812aabe8ffedefdc78ce0e215ab7b5253e92ea0f7650ea431926f4199692bbd32d7348ac34b65ea23baf9d14c67ed7ee5604ba90d197f071104b0b0daafc5b1ba04e1617e135889dc0b2e154838c9d2d1c0a271f0a09aecf1baeb4c3d55a32e33f092273fb26617f8c452f83249306360c80a0afd3e2d6c20e5e8969f1898b0cc01150b80a6820bace29ea0caf9470d709a24ffa5396e6791867022afc93056f7a58ee82739e4f6f8862adcff0d91e092ce8e639a94a8744219a9fdb6bb0419d047973a61a613df20b7daaa528f6825fe737963e46f0fccb36981bbde03fccffb37d8a40e385385f4c007c92adc1f07fb81e22d4252de13fd64c57bd74a78b03e72b2f3d53f1896edb0b1c9335e2f1ccb22c34dafac09050568ab7c330dd250d2267591510218ee606ba05192c8ef4e89b143d931c11c77bddfc847a109ada78871870e06af77cb640d9e3e1702a1fd39813bd22ad7b23037b7cd6e757d4680ca12150adf4adb3be1ada14fc7812dc5d358fdc716a2105aca573be36da302ab51099d9184290766f17b334e3bdf6eb45c6108eee503f23eb89b81c72f92fac0327bed03183a409e9104092a5bb9cc48ee32013d7433d02fca06610a5beef96a454c05c8abe34f488bf99eddeafcdeef94aa4511c182264097dd454bce0601cd4bcdc5df92623a8dd174ef42efed89022301d1b27e6e4eb7b2d4e6bf86bf2c6e854f7476f04ddade2caa8441d58067163915074a7f104d58aa08a02637a7ac6b4500737302efbf076a399eff9f0811f467f0ce0d9c08c0c60ebcfe9ecf954461d8025154f38b289ea29b1cdf553a2fd41c133a4b7ec86bf9cbd1f1522472a11baa7a6023dee87280d60493a019abcbf651cf4189417af6a5e035583c8b08f84df93a4d77cce4a3ea4277ccc9eab76bdd330b9e0e3457edecc831c8c725b5b5a668eef364d4b7c3e06d93fa883eaf96a32918d77745f81b543f88c913f6923d8759a714a985587b79936f5d5fafe99ea65df3a9a5af58edfbc6602a44901c04ee02b25551f68e14ac77bff0359b1cd1edf4d4cef9d08af5e46557805960c25807fb00f683d5eae779406cd9822244aa549a6639b56274fd79c153ddfe7b750e96835dda9f406dfca7b68f9d489f22fb81f9537ec4012060654e18439d1c84092f722f755fac58b0ad630cf4c3ebe7a10d35a89593687b1462b56d9fbd841f5d9fc43aab0be926f80e50f31dc22c0631f63c086d7412463fccae7804e71092538728f35e298b7586a0d5a60ddb24fb3afc179e0dca7419c58dfff230d7153877b2de0d46bbcbc2f889a7644f6590fbb93501f85edff37270471a9689f63e0b175ace6db0915d4cbd142968614aff567c33d35a3e0f66b7d1d9dbaef2cf6216318f29b683330026500ccdac4e153d2d10447dadbd4ab4971d03b2ac2b7918885fb4d953d8129ed3a83917fafbd50ed6299a3a8cad358cfc75438116a1b9f84ff545cb8caa48346fea0abc8e57f42d69a26a51f19911ee46553a69d31ccffae2050be134b5028b4b86d40cff7020212d797846b3279c73d9c3f8c88aa85e314c9612b73213d01edab8f54605fa33819369fa068464e78b148e9c30bd5005ca903f5bf9fc2d82263c23dac1f99a67d2b4404daa688d3323e3b24adb84fd3c113debb6baa370f1d8943d63766cba3f456707e005e09f0acd18f9daa94d6729cd5d7c30dc8be551ce37b6f0069f3582db571edb9193956b76c65dc5af8a324b79a4a7853d0bfc66603d0d4fb99b038497a8397027b1f5e0a616751f539539780295c3c7aab278140c5d676ba7fae959820facaab00a9ac19d2af9fb9562e822456d583df0d3b3c447dea82d23dfcd2b0de95f91245d5db9c35104f00949a672289ef149d24e701fc7d9e9ddca35fb7a498e14b3c00334f62170a748e407527315c4d7f79c249f9a10404b879e35eb1f3670cf091420e8758b25459b343b7efa7389c214278df4ca167dee9a724ffd70a98eeade232c666c5e373bb0bad53ac59d91ee63d9f7d6d25beba67eefe45bf9dbee64059eacfd7b183f9f0c71f53d21e9bf9381e71c84f586ab2d13c8ef3b5716242a435f98bdfccfb31ae9dafadf6c3e8d52c5dd5ab5168e6fa30c19d0932bc5b64a05e46a9846602690a5726b0312f0a90be4beb2518585ce4b9779f0c86374e0a178da754a3ecd3f1ce7fb45c8c1253e23be3749c51c113419891273db20c8d782890008e2749d0c6aa1095f846046926ae9ea1a90b780cfc2d8b92efa8f7f8dc8e4bcd584027f76e965dfbc86b3c0a1b9ae4956aefe4a2cfcc117a2ed5615ae90f3da6c392c6682c738823ed51a3bf79f847681636413456c4ea374da50ba0bf31f32f84a83bc49a968d17f784e5abc77045abe815de223756af21af27d01618a5ccf3d6d8e31587e57ddf771fee42cd7a0c167b2e5e71ce970ad4bd0091f217b4e586846c9b7b0027b63a457d80b550b6b9e5db2198dafb86fec6b23f69c4907943a5207950f60c768e90e5108231d7874440d2d064fe486bff3c3cad64452e8c11b180c1a768aa9a6f5e93f0af5b78bdd21a0e95ee17070954bb4194e9bfe502a9a13182497fed2b0ced39ed7419d05294b25b9c9729eff9f540e0e4226183350e6fd2837cf17f3dc2f7d221bf2dd13bd4667fdaa4aaf87b648166fdde246c0bb01825ae57e2accbed3b3a71b715021bf30035d313741479bb3e7b5173f06b90ca66a993698177a319a75ded5592c22604e2e9735da15e8d9cfb51d8a17590c03f522d3319ebd21f5eb2ac43bdf66774abc472d75abcbac317564036edf6cfde3d61a74c9187150ee75a3104d84e705ed6a05892a4368d24d9acc9ce890c9ab0e60a1af19e492255cb264dfcc8353db356bc9c2c239c03e8f5c774eecb3584dd4d46696084365eb397f06ad82af579ab56c45c7239031e1138cf4ea37ae13049f595fe27b554ee805b70ad077ad6a9dc93064454477a026a47dddd98a7328700b0cc00d3ac13887c4f9b7b37ea435b9324c07ed82a89eb0f65ef082490df8663349d9845fb85eccab7a63ec4da25df6a218ae7be7d78a4d2b482a810043e7f6806b175971732e45298e0ecc447d65f27cf21c4ed638f49301d162792800433e9ff64a848335d1103f17934ac8eb5a3ecd6956e5b95c956232749d3417c13b28451cc74844ac915c02b0e1a348658934cc8c1887b75b5fb6c00e5011a2b8717210c8bf647e1dfa9f0b1ea6a4f1fe136a91249da98d5ec1be9eb77b9523d02ea801f7a10e4ed6b985ffe4f7c7c8a35cccce37a748d3599d7aee4c33fd0d3a1640f9de1c36cd0ebcbaa27ecaa0a77f975528ee54471ed680e86aa29e359d13025abbc248a4ae20dd5979af88f896501d7ae037df4e3e72aeb243e02f2c3c29c5849ed0fab3f4f62f9a5a405fd49c383ec34ad9aa1954c549d11816715735be84902e9a8514340d97d5f328651da584219712be72a150efd1ff66285858061ab064c522f670c4ce4c035747f7e55089f3d92e12c3c6b4d58c1b9621d972b4a313b081152bdf5f448a305e87271bdbad15010464945c5fdbde8c536d66863716d4fd8397b512fc5ca9cd3feab516a124ebb192723c7c969815e0524e4f28ce9d710e8bf7b00e16807666ee4684733442b1dd9327c3f5954d99543af9308cc8d08d8957090f65ab87939ca83c3c025705bc8aa5c6cd11347aecfcc74b1e34257440a13925abdf748a3f0a5242a8a2a555f4d210c8e687615e786aff4f4d4d8c40c9d1cde25ebb0aea3d3885ac89d44ebb2b3ad3e2c546cf64ab0c4641bf877ef921d6806c363419ce4524d2e565bafbf4ae4fa3a288e6bbdddb55249ed6141702176d36c39abc7a1add728b76268b2fba42e63ac36d254a73b9414ee20222919a88af2042696442be853442ba6f5180f2270bf238d56f2f4caee37c1f10d44c413228b0f04ee381728680138346fe26e68e3a83188eefbb72fd09d927a389f33bc3f0b7cdfc3268e9d059836f175ad00ca370bc6e3613e01b1f084955af6293df5083b11333d5e0058c4a8836d989d0e59ceb21b13324a276a495a912fc6bc9ad649c36a250430854a612d73f69ab9d9bbcc2fac0ef39a9ee3940c2d70e0e0c0fd16be4284ee2e4e1b33168da43c8a6e31238d57fd05eaf62ad08fadeaa684a22e3e71490c8f49c828521683f2ab2ccd9cdd1e603c062f457c4d9d1b8275189f5b0fd31208a7312731b5f3a62b5fb18745bd362dd0f15b44a35100287c9a566b314b5adfaaa696f37a73d72bc572f1ae9cd0a334fa58cc77b9ac68eea6305c847895e08e2161d6836ff3b0052b6a760f2808ee6cbc683c1c7317e1b0b4a6dcea16088023de73dcffa7fe524e5f41526479e398ddb30e85613131cbacfedb3176daae0b775093c0d57d7c1a2f4b39173784b0463fba1deaa63264e327e5e77e10c16cddcb2da663aaeeddf3dcb1ae40d0fa4a9fc3ff74023953ce6e9888b0e02f5fc6f19ee1e316e4f02b1e56a4849f5cc16a91392e94076f2c7a25ba262ead35df6b5fa7702cb0a9f20d5b1002424e214387d5cee4dd1d516168bab668f78d5b4da361f437a65ec009738f045aa871db3e5fb641c88f6395aa14ee598fc4db23e0275955328ce80901b91c03dea48013821c06644e3e70563c1ded26ceec8c3f574035a6e8d6d32540b4525d3cf6738edc8e42b7b8e72e13550afc490e3e69db67fc5fbe23652f47f8f7ee4028834fe3ca472e7cd073e67864f9b848587dea226424e4222b9f62fa420482cca1b9dc714aa0617258be2d7fe2d9d8a8877f8c226536f5c7dbc1bc78a2fceaeef4e8c8551c6b639cc30d736b1f07e70cee15969a2f2ef74677ff6b287cb82a206668587465b6e096b0eee40fbea80e0441e2c85bbfd2bb1cfdb55a2227b083fcc2ea3bdbde6f4c953b09ecb3738b66f824a1b92cc89b039c59617d2cd25070979aa150c48ce4feb25f199805bd87227336a807d42cfe30bc59437198754126fa3f0e7e36fdecbf8a666d7c57095416ebe5221f76961d1401a0145a2a01e50b93c00e1ebf9873a99d099ad3c9a7231e9f4b291d4a5256de17757d9e92b4101874db5050264d6608b8a878c9d7b8b685b82123524f86eb809bfc51231233d9b6553444f2a59ac7d8ca763b159cc9d5d4c87398ffd408a89b927199b69b962c9d134db83f7816a009bc617f06c5f322b6157eaec720e34db5dcb384b93fac00852a26f68d86096de9f81efa070914742d90f70642499cf284f3828151897e432cf8f25760ca28b28c115220998f994e9c6e4481013a2ed3e5bee3e1b001053c1d802742677d88a9e67843d4956a2087b0ee6473718a6d843a57b9e973951be115bfe397b0a260a4b8aeb538e48859f476325d09c3b63508cc052728b81acd1f9b990ca5d625e00de6546cd71622b75ed63a3ecea7ea212cf401d8e89af156473bc9cd69ee0c3d11dccbb02748c23f4bf28c6b2d8315abb385c811adfe814401d7135d1a6da7c4db7de3fe9554b19f3088e86aa2bad95440926f95f4c4824dfb82fb0ad7420274857a782dce7cdc55a1d6b5385ff5f2026b0f055af9350b417b744db57d17700fa53864163163ff698994242d2de23e6255f2960cfe9ca6c712a218769ee9c5de5794dfbe5ddd16d895fedd1294";
-const VALID_SET = new Set();
-for (let i = 0; i < VALID_HASH_PACK.length; i += 12) VALID_SET.add(VALID_HASH_PACK.slice(i, i + 12));
+const VALID_HASH_PACK = "a612f4f6daa49f520b03550959f2fba91b06de90d37a06a9d28522432847216e84d264cd24b8b38db83ca6dc94d927aa1a0166cd32ad03a92613e2da207c3ab8bc2cccf808e6a4ca114999a214b24592cac031b58877e830e3dcd57a2d7f5c8e2c66499f3f9386929f3b6cd43facaa3f0c11b40093ed9a5477231d050e07c1206f783ba0ded597e5024f56fd7198a2f75d7b5d2d7f61a6a25944b90c962cd7aa9bd10c8fce8083c7c7d814e71558b5d181dff3ef7d2fe496699cd10fc22619446158a9489d8679e3f99ea3ad2540d27b126825ca14e040935ae508d9095a79b0ca22f2622e503b20fd70f8e222890a230511c1d23bd0e1fe9a7b16b9a5a95a10342cc07c35af400bc484920954e7169c34661d49e61b7f6416192ed2e3c01db699a2429983d5b816b601c73477b2fcbc287a6e418afaf16b98bb1e1afb74f82c32dd4516c63051f5eca66761aea6d16106d00ab6cf22b61159a05286fd94345576e7ef39ab3f172aaeb3cf38182f393ba9150b549f13d1e83c183e1211fca66c5ee132acff5874a6e0189bd83cd55271f4cfdb57a7b9b7b315d7fecced089e8569b13873c21e12a6b49118bb8b30e7766a249164c864e6c60ba72a76019d3a83bd36e28496187e3b1cd99a136ad3c28013be63dbcf6e66bc03d473843bb5fcf565e6c05b1b8534c6c8bdd43108d5b9383d221e65ec960cf07fdf5b77c2dd91c6ac54a49972bab53211fb513869f7d0a5f81cbcbca75800330ffa4928ddd6c56edd6011044c74a65a7b338d549c6204cd6cfc4f9ebb5bdd39a460f10be246a526ddcb6f3c84d036a60a11b03145b927f54d1ff2f6ea3415961c7f327f2fc5140cfcbf40f55c3a0d9c9d0342daa3a544e4d8653cdc535699baa6756cd66324e50b01ef4c9ae7b73cae6e23c3de719e6f7c454cd5961bcc7d8e67e9bba27b0109c2757c83609d7c024a97e079d7d75bc0d9040943c2af9dc67790c36fa5034bd8c3cea1e15cada2efbf448393009e8b8f3781a9b68b2d70720f0900c4997ab000ac7d29a5c7a55c8f361437c585e9b4d9e776c14b760011e13222b2d07459895e943845318b7556199b153aab8bf38ac780357e48b187243d71e08ad3e56083b5650da54df79f13eb9afe347a0cae568be4beca452d1ba655ca8683e07ea89864e78d0e6c2f6e613a5d98a6dc5e31d2f3f5e20377d13a2e43cde27e242436a79c04eca720b47b3b4c2492bfab5ea0a3100e8b66ea605bae89a4504246d4023bd83a335d94a9660018df35d20f5f8aeaff808d6aa4f6480650725e84e8300c2d60fc9b793bab876465713d60e8575233ddfd2b5174125ad093d2f9d4a52afe249a41755382f2039d479ffd081817e4d5da33519b8806c17c8bd209b3d434f261cf1347e92d2186e861f34d0dae0f903bdeec1a28afb8f20ffb938f8fdb8354ab3bbd9f124ed56e8af8e9fe0252ce9a8a36348447eb6f7af74fb7f2c26201d037668474aff5f4294f31590c2b06cc45eed773e3e4f742ac7f85d75f449e81fa0a0f17521cc6b8d6321a2fbf792d2e24da294d1c921dcf3ea1c16f1132eab6e957f86b9594fb819f8b5ce696767fbcc126693cc8f125d2b330541b730f8648f69172c23693e25f1d049dcd0f2ceb5d2e69474d1b69e440c2a53156c3f70d639cefd91164d5eb2f9ed8cc5440aa08ac0cf43b4a7e8261b978f94a49214dec76c2b83a9839d59a2dc97e277d537ed5c1dd336b81b68be4d504002c108171183478251551a63e391b4f60788d37e2d37a3c4078ed22e84535096b0681aa97005a63020c1b2e3466d84749d9dbf29bcddc2e757600fa30566759bd8d0cec680c3d9d59ebf0f30fe9f6e639c29082e5e01135a82345605fef52765e7f65ccbe77b29bcf3427517ded110fac3675e9df2748f3068e306af66c5be178bb2d9317fa63cdf8272924f744440d51be3d18996cff25a85d75ba6b1916523ae7d83ef3df75bfb9be6dccfb3a6a2c543df8c6b15ee0ae7a3bfb97d078fdc515df2e62c97ab07ab2fd280f4e21ff1255017c9ea2889dfbe0b5f59c55cc2ee5090f20e4f0bc9418416250d8c54fecdc4a295bcf3887048aa65b37f1d5631efaf535aef59647d05030105325e0afd285350a1f66a21abfcb924f9e412de43619dad25a25d6dc81ff259b8a257e9b506ce39da668331165d180226c8fae3057a06391075ebdae3eee04a63088a9dadb549d4c846c6637991c9aa85cd7c45dc1e7e0c368411f2aa66993de2c219373ae2623eccdb7b51b10ea2eb3abe5f9f871a55b889b70c77a89fb9518d2680a60a3a2299e7381e6cc90eb7bec454daf71bd0f46f50e74f186779074fe9982bba2892988867662a2ba20f1fb0fda23d59dddef4dfe3733b2345549d912977741ddb98c0407f436a75083f8a729fe01ad9ec714e4e7c91cb63218f0a8a9bb3e9d8adefff379b7e16a089157eca298889039eaf86e78dc370889971ba5dc4dd3afc3ab874e5411c808e4b92961b7fff2838d18210e6017929786bbc250845a06eb31044b52a98f4c423d982e9602e45d05db859b3935e77452d02310478943a0c93613486689de1643a7d4d92c5ad04c64435e0025be124beecbeaabddd4d548b93ec56d7b9b4be2da471a567e77b45e2cc0d74388bb2ec69fd2d98358e6cb0950b4c893d393dc056ff6306a7a3941552f53b83d772f5788275cf7ba1f69a560ac49cd4fed84f63a06c09c119bba19d85ad14efb1feb3b114bd5317338e76899e4ba5aeefd5ff390970252ceadad085963cb6be125211caeaf82284bafce3bae644b9d3caf223dd80bbdcc5b7fda1be52b2a2b6cfbf3c045d205949e37fba6f6aa10579931654e9a092f376d82709f8d7159f5b687a4364ff952baa1f9000ff5e8f0b2d73502e62496e6e31c07d1525e97c57b06d037699f008f10c10fbd406e79d1045a776064852185bb8c287eac746c96f2d869825675a1d775f6fdf800e602300d7a7a810c7717ef09ee76c6cb05f979719f8f45691b22becc943b5df6c8758dd84bdbe91bd3a5aeac1f40071aa76f5eeb5b88b146fbe78c48bca9dbb97427b8ff5ab6aff411e5afc462d79591a9bfc7f8c71e39d72025fa37036e468cd70559a8ce7406d44913862fed13c6cda6453c4b07fcb266aa904ba291c8713562390b21c8ea1902d31050a3c56d7bf59c02bd9def83b5b5e83d02bf40a35b8125a12461a453e3b0431035d9abb93e8716e8d7c58b2105f66dded2a3cb3d27b0a2d6067922b05a02973404cc1ad87d5881c37e215f3b528d129581e10c4437bcf289751aeff65a8ceb3ec06cce5b0d9a14c56d566b7ac2b729bd3128a6e4804063002a5b726bb721ca2f90cee881a7936c4c7dd4b5de6b3a4528d9dfa06473a9254212f8a86a6cfe9c8f9bed994870aab001bedf9f87f85bfd72b660e082f07509088f34c16ad5be22d2c48752a5d939b1d8fe45bd34f0100eda9869bc5400b6694258ddbd382080a61ffed2951d45356c27e03ff0910c2279fcefa742f4c92d55678c33d94809afe4f103b5aea36cb5bff1ecf5212e33a9cfe87af7ed635b0d85c42ba2c6dc008fd1ac6c31e1285f09834943608fdadc3e5a662025ed11a8da43bf9873e45ea83c047cb136f7c5ef6e5b9ad043c12818fba00adb8b1b3ae6c28f58c314422329f77dcc20469d6d50e2835ed520c09683835b1c623a8f05762d470cca245e90507dd26253d4a97a299fdb081b7dea0b5539c2c1d4168f9fe28ad5d6b5d44aa1ca9a0954d690a835e1db8cbd6c6d85ef8b94d0bcd47a1656b8dba1af121fcf4036a614bc42f13f494002d24f8fb11d2ba129c2d12959f0ebd7d00a496851bd9b2ed36c5d50064cbc005d3be89a2c08d3158a54771cc7e014044481bfa1b715b5e9b6d5649896b1a1178aa352e870f4f9cc8f81a4dee6e5841a28612ba2b877d0ba608a8b2d48a325f73802e59aa77cf97355988a2b01c3a2191967d216a40bb382d814b72955e4a9f6396dafeb484037813d998da55d004bfb4a6a805e61e14355b94a96a9b40235d445600c29707b950462b35b670ec83366726eb11520d5eb46db6c4925a5bd0931bb3e294ab62a98e523644a8a0042668be0937304d9f6803c3c0564a3d664369bf11cf58dd6f0d0cb5765963ac323fdcff13bd23c32d8b672a4cbff71eed8cdecd720e7c98f49df5e9c0b03cd8faeb9cfa7c458e98eceadafa9ed1f3f1a163ce4d32f3e5ef80d74e89b580c2b4a2b5c6fb78f6266d0fe993d8108e909ae362f094b3c6966fe6f8e78853fa9b5ee4b4ffef10052530bbe002542adcba41a54fe9c7cbd58f171947363e8a41a69054c6a98132abc49809c31a3d57fb539563c9b79f9e37b8a2f6c695a5d8fa992a5a5371903977ea46d115134612ddf9c93bf999de65efc367c11c38d7689b25b22f1de2a09475355ab72fc637d797f4a986e2382c94aaa42050608a31312ec5a6f57abd6926436f384b9d13da01ff2b7199a7bf67102f1c30972465eaaf160ba7ca1730f5c9a6c4b06d948ee484f2f5a0b85b030851098c325734a5c983f32cd36e6d754c708f02146df66252c988f6a7f7abcafa736ec1de17279d5dab3685a7335566484a30108e049c1b6d65830dc39f14936bcdd5a76b188f2d6f3ccd53488a0fec38ef338b41cc9cdadae43b991725bf6b098d0b8fe7bb0998cbfdaf6c71f650f38ea4f647b011ac2485ca2f54af63a6fb619689bc20fe504b8f9ecf289dee45be7eb617aedcf0e6dd931e2bd49f9be13a3750f526466ed8d84481fedbd75616f32ae0f2f548061fd0c23c2a92b4e3fe2ced1c0270cccd0304cf9d5250314469ac5c3be5fe079752bee975eb65b2092288469e640720448a14b915b2f9f1884d1de2968eec6f64cca5fbf7c09e2c5d5845e3090b4a64ac3c4567d68e4fda4d364a7129042e44a94ca01fa1f28b767c5d7d8ac49172d118545b595a8ecf4a9b63cb5350e0602394d614efb301cffb34b9699f85989a4668df915a516a9fd1ea601d739d61d45f29faaa0e2316d1c7404a05f6d930db5894945c79e001fa9202ac8b5206cd427454e8e0a3aa026c486a9322a8fab5559446c45356027e72a0e207f90267314b174a85ccb26824123c15b4f607138644d9df458f90fa9884e8eb27f1656a8a996cbba39bda428192fa21d6dcb1bae4a7975268bce0f788cf1e26ed0bfeeb71e7071b6cc0e19762a4feb878749e975eb892e3291176e52326e2979ef7ac3f8b77e08f5f08a2977978b6eb104004320fd5ca43a35f715236f8e803a35498bb5d985b3fec074ae32aae6320b88f241a3b54170947888fa0d06a65a507b9fe38cb8baf3511b770351622a6bc8de83be00b3f4f0686d9991182f28c39cafe056a24d78b02174a5faefacf6d975fd6efd0a5691a623e1b47ac3daf53463879334ce6ef650957f34b5204accf108a51e56d93149d07a73a2c33d4519261d249de85df5e1e9188cef26b80021f2b4093cdbdbacb4835fff726e8b8a689f245c0c199e8225e7ce7dfe93e922b267a8c822e86d8554115fc215735cb549f5fc94176cf05f4d6bbbfec806ec00818a8672d96290a45c36039298cb956ed31a3105af927d2890675df35b456b2aefebd752d4b0dbbfa515c5c83920190cb72f71d1b52d3287433c0b6fc9025b0fa91e71ff8cb35807b14a526cd1f94d5f0f9c71bbd1d9faff9e2906ebe19081a38cb9b2a8957f4ec8c8e26289e0079f0a81915a3b3aec9f53b061d4673dbe1d7473da15c2e242cc8304fd0d1b68431212e976da74119f8ccd308343894fdea83a2a19067f47a9ed81e98491ec577108aa9a715a21c43ad0d8d8e020ba75b130d0e293c4d1842ec87698ce7550e3c9d496d17609f1439111ec185f60dfefb5b5451f31d8fb9d72270a59b4a667ab07fbdd11a14e5710f339ddec03a234e4b2bcc072e4a4f2a303bdbb4f9e28712a7cbeeefedfef9f5061206f46fb55fb09220f4437ab2f153271f1478ab6fb19b54f23c8625a05f984269ef18069c911a8c4db58915868f27a9658c871b97a3f117e3afd8ceb7e0333c12a16ef62b84a17ff8209f87534eac3fbdffda5c9884dd8fee158e7b26a33cf46dc84435a3c0660399aac4152535fc0fb07248daa10136105da9d15364f3a699c571c6059a5f7c7762ae6256787a4766de8e1fe7e0ff3c042bf3a453363ccb492b80ca5e0bc0d6595c89e95976f65ca925ffd9699aba1eb936f1dfbbb14371c0e44d69fe2c7e5e3a869308713d15abc6486cf92e530899b446e5ee207b508a41f90a1fa42a30e1679bc886b868c30311b35646aa6d16760d8957770b49c0278c16367381b6ebcf1bb930920159730cbe6a1a6b71038474cb6a677ebe97a5472d1ad15a4390f383a9e657c2b92e1051d8ad10f8a871b4077d94893f9fb9a9378e675ec5fd17df78499da29db243eed5dda97b393b8e75ee2d8b6cd29d83336532139d9774c9043a5fd9927c69e84da04a1a4795d356db5c8cf66ab49fb09b066399b00aba5066bd622e8552e05967b969c94d826f42df27686ff496e9c58f0098f5da3da05fc0e504ab897697a8130d04b470262d22907bc5486888d1c89e00279b8b024d4372d6bde63553faf0b3758ca213b7356d55cee519400b15bfc9653ce21eadf5a2fdf1572467e2e84379ce327a8f8e14a3f09314bbbbabe9a1e6b59e7de562d410be51c35f9b76ac4b3961975efe6e9ddc3cacd7cfcf156ccc2d2f99860d83e77773caba4a5f6c3d68d93db5d93cb7a7871cc509736fc304ef9fcb3528c0fe78032e2116fd4f08f5eb1ec43ead4754484f4d54105ba35c7b41bb1c866bc764beb231b166888a84d1f7f20e8a98a7cf0589565a83dd659931a298ef105e51feb7313fb0c51d4f645d6e7fa5050ce7df726a582d574445cf37e185ab95d52ab796e0e97c6dcbabf6417e2ed134dbc4bbe96acab784bce28498b6c05eac94074504cb6ce2d4f5cd7b32e5d4f5234bf31a28866726624f8d23072a1fc336bd186c4d73d373c09eedfd944ac7ca7ba329a433e46bfe0d1b0dc2f7a0517671cc11f333edb343633bb7d33c526d7a039303dad6196482fed59f31924c4d82b42fb2697ae30f837d4a195050a8f3455a5c120a4094c87fbb5bb469cd6506bc091cc8edbeaae753bd3fb9f4d18b22c359b477d8a4a134c826790c27c312f41f8a662c0b64ee3532ac6d7b66652bc841243499f52e860bf805004aafb8af23cfcfdebdf6968291180a292a788479ff5c2243c6d7d910feeb3f291f8db63d62f41e9d5bfc0fd6858e2cb774d43d8b470b2ec96707b61ce858bb389716806afadcefa7414f43736bf5a619f86422f16600f462bc8d44abe73ff331756231413c456e91074c7a677a56e04e2fdbe763e4ee83f53ee64d8c8f5eff3d902edb0f6aa096b8a0ad2acc88f195ba3a1d72612d054f741d6b073ae3c6f5772466b8c04ab4fcc8f8ed1f4c2bd75434507c2c624b6fd4359660f474ff8fa9a9a0b9e5e06e2b4038dba69f298c50442ce5dfccca6271896d502d07ad1f99a4923010b1b6272b4c95ecbdad542e6379889b7e7578272efde59e2ae8f66c64632236b6967262f80e30250282936c9df31e0296ce437e6c929cd5c6c27d660a1d15fcae19597adb139d7fb00e8aa5c8279247eb18da17af513791b6be7c524701b4d51dfee73c7150b14620273e5ae3fe963289e244583da414e12f804d4694b6c9d96b9a760fb2862849ed9484aa2a796d84c0a7ba4702b0ec04147a2ee8504b8d4bc693ea824c8aa735a47875a344f1383d71f6e51ebf7d5c02f082b192a4b63ad269f113a04a45b92b006e8cd81959ced3af7524d280a1f7c612c2e55fe1120a9e0358bee0838da5e8556d84bb4cea2884fc301829d54e9aea264cba4a674d40d21fd5050656ea1fa2b013a492cf4f335a11fddbfae53354ca8a4683fe212a238dda5a836d898ccd11e875bd26aba6be777efa0b60e19760b64198cbd370d520726c9abe7f5b268b42dea8560695ab7cd3ddf020b69e3c6a6967d7b256311c8fdf0a582be2ba03f8ad889e9650bdbd42fdaea0ad2faf7221aa522ecbc86cd53f9bcca6a09437c42c38a4cdaf9d9fbe082a45ecec1ed87372a83c5933b7493bbe732ce7fae636d103151d82d38cb8b72e615e1681a179568d518b4c7808a259056314d1400da468920bee86076b07b62a0aeab9bab019177e3ce80672e60d4cb19b9cedb83516ff6d9d302f4eeeca908de3f22693dbc47a6a9b64b254dd2b407a4c3623fabd06f1cc3e2f7f16e8eb506c3819362b3662a552bab8a227fc34f89718bfad0090219801e49623c9eb62c95e4c4f4d979cd5c4e923b5a8ef3f54c1b1b83e23d2a537643e3ddb90bac14a8f40b79a7b087ffe43b7466b5f34d98adadc26c1d5863b33a8b2d8369a445c1e7dc175b8ec2c96ce98652b50ccf85069bfa6ce6f7421e58ca9c1b0f82242fc220aba4a9c9065f4a8b30d8da0bcf2092cdb6b4578fd2589e326a932a9c506a6b00f6028d573399e3f4e37049c0b146398da3e628bf651af269b563421f6cb79f9643afc8d27d10591b80685e583cf01bcf5dd3d54c72eb5844739452ea00a3026888fc7af52cca3843caa3668cbb62a1e85379f1844c721db4a2a709511e30a60523885a4246b01a87460153cbac8c739b9f27786812ef46c602b4f1a9741d5b97b647a89837e0e0b6a8ed24aeea24350c8231931f9fe5c733fbd5c2668845a30378da2d1be07f7272f76dcb78ff1c21352dbee1836501d6b4ca20736de243c44fd61ea78aae0833e4830a04a660e0774963fffc1eff5f0b56553c7c1d563b56d1881ae3e4b776207211e4ff17d4ceabbfc78b933c300d23520bcdd57db6af907a8105fdc88cb56927d8b9fe053c541c60b5ade03357176b6485db8417d36500ea8e41744dec9dc9c947835ed41800f38612a0d06201a21af209df78e2430c097260d508f626c9c72181af57e8285e67f59c9c4c8772aca6920c22216e5a6e87f8768b09d2d5f10dcd5e48a1e439f34fdf37c572822efeee20ce62c5d074ea64b870003792ee3722d2a89fa707a40aada667f72a6fdac4f476616c2a64ea790139768b59c5de0942349b9cdd838e2afea642b42445f6166e8c79ee3337d8f5f9c38b9220a72afac37f4ae775c405e065053b9d5ad091030e257a0d7f8b8c5fd8272cc650acaa0165ce97016a42e6385b272440b09cd9637842b8bd3a211ee31ec6d69ca8a0a52d651422199736ad09436d22bdef8784c3fa8c33a9e17d64690b78647f11aba9dff8c0f4cb6f3601dcd39fbb4d8b32fc54167ad819d3511c3509a4442bbbc0d3318a09a1fef9604d224965e568a6fce09567ae9ae489b9a712fd9d17173fc512938c332012095f9349b0f3f483c9b81c3339c3c75ab7d185ebd00cf685b0d7deff5cd3d1aee9b6de085f901417ba26c0668b7b728e57927fc01120255be3698c2af50fc549c2e9f283346f799685abb91938038ef5c1c66928e78bf48f574641f6a39b8d5940785114389be971936b22f8f0eb005ca9343ff6c839f42ebb9013cf2fc905194cf75a5c86adf8cf747bc19bb7fe287fb7e0b005f6cccef7364104498f7ab4582f0d4259aef2a9b67c55f2919f945eb8315bb9de870a252308b67c13b15d3e24e6e09313bd280cb56dddfb7926c22af3cc2105edf6a1b08849440d56442aedddba7bb66163fa84f920eae6668b4ecf34c1d2ac19307c0022afa3270bd9933692d1f16c287b50afe6cd340ec62fa67f4f215debafc60ec5bde35d658631477b2da396a16da7c8580e83da844e998b27fc35e5df4af0cadf1ad54289b61960dbb56685346a765ccc2d48ae8c1cc04ff13fd82e4ec97b2a09f0f03b227e792de389295d572b75d2c94c55ad2efff0c25f9430480d35d2658c8cc7e26c25814e66b90b609182381b18b169775bcb8c7b19e37066a4e416330f00e3dfae11eb4f23869ca74c302567b5879d92dbfbc838a4f047a6d2d23f3527773f80d6eb81246f11dd0755ffca5ffb54056ad7b4331bf4fc0049a47ff950fc22900a4497f65046c5afc8113479c3d75c70e804593f50d722dad80a42b9866f88f9a61565f5f79888b4a992e1e4d41bb47ed2d83891c1a2d9051be3da3c94090ac9944ea3d280829ecd834c89059e94300bdc5e7536604592cf6b17a338e79c83e31c48145e0adfb5f9d184306eb55620c92efe53b78037e51d99ed3eb16a67f7c3d1c840c534b1207286b1824c1cf1e94e152a021160ce363e9db960f751f71a7be7793bedba33118808cc156cebbef0de245330ff0fc5659613f55c3076b8d4a8d8e2df1c717035d977d6562af113e838d86f688dd41e4198348cb64a97e5a13fe280965b598b9464889be56ae27e5cadb683178227cd8f752ecb40fbf6398c3f12fab1c6fbaad5841d472cb21d48010978b980f2c49c0592bad59debc04b6d1265980d52065bbf91a481b7c194dfda0ecdc22195f1bc07b1e0a47e0519f548b61a4fb1cdd512c88ed15a70a37559cf9702b6d5e354f16a44ad8efb5b17d79c0f1a8d94e654b702225f5ea1632ad4f1f2f77633df972c25a9be3626b50161c0e2b1273151b04c0d64ff409d1b2630223eae99914b16dbceb145c2a0231517ff072271248986960c6f09b568564f935192e74894770155f37502b48266b791c0127e6bae89f565d764a0edef1fb2f8204a2850c4d27a67a135a86631128558e2c290a4ee36855e5335d93b95bad335f7776efd31ac0db61ee4e8b638d2e0cc7383d2612d9a260f9d925317330a55c3cc3a9a5112595ccbba0405d0d4bff214746683bf0e54e1323e1b557f975c09f619a578c9ef02df41ca03c4a83b252dfecf8ca775f23a8757d092fb4efcd30963de8917d00bfee410409b8e5e454933897feb31842e8b84014c2951e5cd2f79016c125c070785c7a84b1fda09a83e7b133f6a52cc52122378bccd37b4e38e7dfa6f31606cb0b0741fdb1d9930143506dc323fed71a0b9fa083dcff306fed7661afa343767530b568cfe04f25c954b0799d0a1cabe0a7cb76409888f2574f933061724ee144e1b638086a69b08c9e834b9730eb6b4f9fe6fa83793d59d8e152bff52e889300632dcce4cf11c1f03b020f2f8124d5afc72730f7c6e8026dc69dae9e538937873939c103118306c418905c4570d732f3dc7cf1d989eaae78b348faf1c326eebb9366c1e39f30c0aa2ee4fa47b696113fdedd0093ba19cf13c1c0c46691967fe96142db33fab87004c3ee4f94ef41d3e252e37e4d7e58471410b10e48ce731267c6bb69ff21077a50e0a31a584b82034ec04b4572ce30bf5c3ed99e427a11093c38e40fc9a7f8664f994833ac99b54e9aa12d5f9a128c8bafde2b91907bbb99a7feaf5086523c5205083959b1a9c85f7a3d8a130f995266879ee661423f4e5d96ebe1794ee019a7773c9dbf5a2c4f3f7450d22ab3cf35027c4d0f41d2584a9ec75dd6aede06589487316dcc7eb5f0c1ef46c797ae7c7adcedfd0128ff616d13546be89ebfcb98ff4008d2e8188679174a3728eec8242e589e68c7deaa8df60d56389891696809ea1f6fef6bd757ff43709560ee802956128ae95fa270248c8dfe79e123153f8139837d241a626544602fe0110699df2612f48cb116e552827e76301c9190c0cda56b9e62afa88bff3b9ef9389d0c7559bb4263ae67f19c08c2f5e679593174537d25c3c250522b2e766b0b44754f7213bff29e0f6a1d61460ba6241b85faceb1d623fab8e2088a5c31e3d0d7f52c3721bf20f16cb58681543fc38fb2737724142261f6188d0d1a284d976e455ab3207d12ebc7416e4db0147e6058fa1bd7e2f20084bee8122a47eef2b51b53bcb8d9c6698648c285b21e0aa321412a3aa5da2a7bc52112c85843fca9f0991e59c007f85b6603447dab2c56a855e97eb3fd67b8e9a9a12a4bf709eced3bd511a25175f4b49800e12e362d3e4c7e9fce8ffce96b04ee96cf8abc4f38a471f732e07bda73f344a38f3c6b6905bbd91eebcd0791ecd0ad67c73f9bbbd8b323671b2cd8deef24528a8d145f8e87eb1aaec13f705a1b5a50ca553ec856cd0feb36505bbb126c012031791e98ae67e1b2d3f6a348433b605130f312df0a88575f2d46edf8c68fbef83c811965341a990432f08161ef1bfe586dc2f4f566e874d48b77535e3a09685ea3b432b3c6b6e7cb1a9959bd5d7c9db3e2660813a5f213b7b3f2c58b14ad1ea2489ef6ec0f51e722a2cdbecaf9255aabbf96ad3c65f3c6d0994f3a51c2259e491bbafab9bd0566eb54c3ad542a3924e4d4bd21fa82640767eb39f4fdd832ebd657cb60e666e275910f6c3172c88fcf5a9307feec1ec803664b571fffb5bbc82ca17047ba44e5132f2757d20dbbc367fbffa184cc1bd8058501f0abd524c68009b3d4508f92e94ca418eae0f937c4a899a28223c382dd8e5951962d869f9d6fe77dd32ea1a4e9efbb1a855b43af01bdf7e97f2b456a7144882ed7c19491272a8c066ec896d53d8255d4c74636971feab441cdfdc7407dd8b296d01488ddc6e96a602f004037a535dc67c6605e267e0ea70b43d1f7902f3d26041fb13e53e705c1b1e58b1bff0e89674392b6a1c3ecd1cb841a0c3ed7217c95b6cae0eaac611a1307565f25543523ec53a6874406af1ac1b65450e4e8eb994dd11a0723077eabbdf749612ad1218e1607baa323f243d4000a3990fc5a50cfa0b91fd582949a2e4cd3756ea5fa21aeba07129340942c2fb111bf3781d439c1a6364adb55a8fcc6250b31ac5abeef6ab9c720ecdd8e8a7daf1deab0dfaa131fa8fd276fbc6fae445aa9adeb936040294ea11a4010e88d3bd707aa9e7ef6ec683f17668dabfc0c38e0c17fc60db2293ec9e48f38f1b1671e940f78086bd35d59ab12aeba4a1b64e98da20c7017a9a9fe8e69cc2870ab49e4fb9310b90017bb4b6632a7a6d75405a40adcf019217a9339cc60956206c20733d6a7898dbc2b148a2de891acc8eb6498e43987d26b9af8f2e68399ab01009746ea2f11d42e2af416b859c06d336e7e3b5b42f11c09da184b5e8f0df5020af3971f0b51fdfbf49639dc7428f71dd276c22da5c2d60b1690dbc3aca562ef6ab1933f06f0dba3b5596288fb0238159207516c9256bde47b61d10770563d56132558bc3d25ce7112d217dba5ab18ed72c7099f21dc75803d1fbc5b3015a35d61a36e3271e4e0ea269d7f8bdfaefb57337e039d1364aa302bd9725facd0f01245c14c3f8e74ebc1cf91c6d0b4e66b8cd6eb3b1442d920eb0435bffc5f29d5bd287e5921c0470c8302d0bc025a9d207ee585e44630472c6c685ab61451214b0d5691492c78cef8e252475be0b4fa19fd06d5e1933ac9dc7613f819e6c68baedeabbd2e0212738c7211f5667aaed3b74f4bb080af8eeaaf355d77c405e8f76b02e597d0fc5fb9960067aacbffcd4a209b7bb92e5738a0d22d2c0f715bbdfe1b967139cca4fb85aa7fa8dd5faf7554842ffa275b72279aaa569d6e1947f0f516540f0de6bcc143be2d4c958ca9276a08965bf3f98cfb17b4863a6fd8bfe2a94dfadc50f9947544f4ac7d1cf82333f7eee008c5ec9eeb8f83b97555d263b179270be77152cf992566936aed81f66a19b176b66dd97f3cbd653283dc46d09d9c12cd47eb1a6076a9d5c17f34ae87620e326330283f392c7313463cfc1850db511f2730566245335cab2e245e5ef399fe19586ca2089f7801c725786c3104118457660c7c9bcaac794c5ba5e3eea3a3e28606913f7c21f3ad124ab8650fac329e250a724e22cb85236ba83d8c95607ec68878f613a4fc7a5393a0a7f0a94f855407bb8bb86776442ae3ac0a848b3473ae2ee4417ac5367cc8a991a0470a8ddbd6e92cb190a516345f1559d03e5cdd426899449513b2e2c82801cef81d8b1879029330e037ecf49d22607971277b62dc3f2886d6027d6f7baeaf05439e8a15a356a8f89c0e7d739711b27558f38774335d0294dff96ec62a88269473ba5fc18d405b3a37c1e210f5aebceed19c4662afb0303c9599973e8adf9a35e23b4f03e9cfdcc5fab8a51ce01f66c304cb1678ebfdad026533e538cd7abc34ae130112f0ddc79925a1f7a6bfe32bc259f580c041a48a1b2486a1976678847166c0b4a45cbaea9a4cf5d3977d6cbae753090937cabcef871b022e1dd7c6ad33c262e9611300ad29cdb5403141a39244fbe8730af94d2885bf5277f81d8acd8f786a7306284bda8936c60d69d1aced7249fdc307d786533d75202023a4ffe58d5965c8f8adfbfddb8589c74b1f2199d44bae5c7e9e51905fcd784894223cb9e3ed6c02b3ff59bc4c7adfb811a957990683094f3f0bed8817b31f99772fbc28386baaad4d5de1e1f32c3d9ec23fc5866c972bd13f7295a205e57e668345a9942261a403d851035c025a1c458e1d074432cfce2455c58be9d5ade48d68749ecbe6742b7888e65a159e5bde5f164607cefd1ef6cba041c5036d4b05e65be676570a11162bcadb6f292d8537e29198866f922e3ec965f9c5a940c4f8c92ec6bafa2897117de4b440a6c9ae505ce7ec2085eeda9d25c4b48a220227832a262bb537272d2df4d879b908d6619e98f0b9d68207a136b99575bedb1dc7428c3130c2179ada4ddc5c284dc0b5152911771d2b5e79abc5fd6a8d9f3eeb3447efda8560b5e6de73f4286c5bce8c6b20f1516a3ccea5e5cbb2fdbc5bfc252af587fd3210df8c3773af87e03cc966f17784d49a38a8809afa36a477e8364b6455a557ac3cda35ed21e037ab745230a998006ea4ba871c93709cdef6565fc5d74e08cc4756751b65b19fa1dd62eead24148f81208767b01bbf9462c303964b2288c1a733e5d30426ef78e15593c994b0b6287ad3f7c9d6b14c3e4c20fe3fdd5404afb1d751ccd4ef072c8289952a3a88d6477f9d2d6f3a9edaf5a969dd2e6410f960f5a1172f5d53273ac2dd3588516eb79d0812af799fd9d6845c933f9fd8970eb3c686f87d07dc3a4b5031315b7abe8ffedefdc1d9097ac67469d8ed3cee06baca9c59785968d57f5b9d905ab8478ce0e215ab74661b055da590cb2ecc11e38e654121e0d8a901504b769bdc88eb5253e92ea0f924c5e53a6d01c9019cbc91404b68b74c60997d4e43d0fc1e4357650ea43192696f272830e4054f70d7cf420984453e0005830d21f6465396516f4199692bbd32f1c697f4c688bf0bffd86a5367b560c72c1400db99ae580b71b2d7348ac34b66a477f2df683327bf2476a7d945572c9070049ae81853d6641cc5ea23baf9d14ffbc0f973d017c9e275d559aec03d5318675cb9846a7171a75fac67ed7ee560484ac24359faad0fb91c1c39156aa4d61ed5cf468af1c8207ef13ba90d197f0717a8c7ae879fc824f6e20a98474e3304ebde47c79725e0f11974b104b0b0daafc4a6758be91782b82360d47a607ef0037fc8d05a8cb378b8440c55b1ba04e1617f2b8674747d31c0749adc8e7b398f1c33659719f5a36c76fc01ce135889dc0b2470c6be2aba1e2d2286d977255e112ad5452800227537e4f3588e154838c9d2d7abf5588883da474de0c984c45331d2c02b64fca3abde185c5df1c0a271f0a09037a15a2cb66f40973d82d1cdadeb2001dd3f6d4d13d4a8846ffaecf1baeb4c3b7038bf83ff8921f83dfb0263f9babe0dc1abbce4218c99165b9d55a32e33f09e643e8519c8061eee1ffefbe21ccf2ce089f99de3ec0928199f32273fb26617f3ce62f9b9daebe62bc92eb658974a69b92f9920b40e29ed305c38c452f832493540268629c126abf38c800f6beafb1cbb2b1ccd8cf6d8bd8d19806360c80a0af3f0fd287f3b3180b776e3e8ee2a0f862d0cae0920c3a3e27af93d3e2d6c20e5ea8c6e7361aa081197ce199d3b321855feaac4b27bd0ff85820c88969f1898b0c4ded89161552552cb7a030b7c86621dcf320e28534ad5d5c0a72c01150b80a68c5fc81a5ded81544573d35486bad9f7d12afe02af7ecdd138cf820bace29ea0cd6ac938662ba9a425ab8deea288caa29b1014768f33b3d14691daf9470d709a22683e5297aa4bf273c736f27d4d656bd7936fd2ea86f572ddb514ffa5396e679cd65f1b18b34c5072a6d588f157a077b126922fc167976351e041867022afc93c653fd48f0cf6d7a46f7c61dbd6e9f28fb279019df870a5f8eac056f7a58ee82c4a2b39fd61afeddc4039a073ab872b69f7f896d791eda5b8383739e4f6f8862766f8f302a29b78aa528a36e19b6aa026e822ecf29ad5eb033f0adcff0d91e09000209997d3499372b11f83ca9952c53fe590b13218e3e8a309f2ce8e639a94a2393b07159ec06f8e87042d7c8cc4cae426f5752bc1c77dfb7598744219a9fdbd3649cd07ef5c084ea82f92edb582e1a859556e0904385acdcf46bb0419d0479e09373d11cd2333c83398c734904a6f0be6c55ba1b4b44684db573a61a613df24959b77aebae0ab7750a56a9c82799ddac7c37432e89b9e89cd40b7daaa528f62c1152f789e1000c9d5dc99d46ae61e1d11d8f19935b33cb68ec825fe737963e24232d1dd883f747854e4475de33f0877b16c34961214604c90346f0fccb369899dfb3bebae450e35a3abd2cffaeb871d73ce959d01310721df11bbde03fccffa432c3202e948855051d6212f5745453b4de656b7e9f2023a821b37d8a40e38548675d5c2a69ec745e99e95ae7d1df1fb9ba9412e0cb3f05e293385f4c007c92a25148a40b5bc115af26ae659b01033a80a75cc1851cec19bdeaadc1f07fb81e9b7e277523795c5298d1f87ebd813b2b7416e38c27c11619026d22d4252de13f430b622b23b81242266fee40c3007f4861446c3da751bf91ebead64c57bd74a722712ffc78aea7ec29991f6d4104801e096137a7d3d47a7296998b03e72b2f3d41cb76f81dbf10a31e294a15b90351ed0113f81536514764fbfd53f1896edb0bdf8fef2c96936b6ba1fa6237df4db1aeb5f1233e075f4c241dc51c9335e2f1ccd19b873226cf2b21de3059d5e2b7c4ed48b7a52f16609b334d00b22c34dafac01f5ae696d52e366c6404a2f309b44fec61203d2b7cb8977d4e3a9050568ab7c3073e0d696514b11cf9a278dc7ce4d278a26735e9baaa865cafcc30dd250d226722730bc04a527c2d780f5e1126d6a61f650f742ec247a7536825591510218ee6f8ed58a1b3e2557370557dea8b07abf7a579d0b8efffdfa9199306ba05192c8eed7dc36048f210d8310720859e8864e92ffa43e361146d8d9beaf4e89b143d93a798c3afc6373868f30e61c7935eaddb6e4a54d3db1f009fe5471c11c77bddfc964af3dccc26ebf666faedae8ac8742a7f453a1f6d0ce2c5f095847a109ada78e1d4bee74b1c3b74807aa970e2743820a01c49821c3d81da3efd871870e06af77d872519bb5c0ba6ca0bbad6a46291b6f34bf5ed630d62c41b777cb640d9e3e1c0b5e0e72999f1785b6f09ae2c763d418099f62d8709cf10eda5702a1fd398139631a426a9405c48f9ce5b5435abc5fb25c2d20d5c529c8d1af7bd22ad7b2303565615f023c585ba070ad09c88074600e2ed73739958ac4ff6a67b7cd6e757d471c2ea717a8bdec19ddeb046eef2ef0baf5cd0c36d2b21f2278e680ca12150ad200dfc6193a4b1bbaf3e75da6211523d31e436585492a0c3e894f4adb3be1ada60f508ab913228772f583ad6da9893da1ce7abdb17d4cd0ff27814fc7812dc5d182a4d02688f09ec6cf3b955881bbec8bb686702289ba770f107358fdc716a2191fbcb042e659d9b33d27fdefd1d4386adcd6dccdfa9530715f805aca573be361e371fb31af4a028b6004c450ec1c2ab480ad32f6752b46bff29da302ab51099021c5b94ac7edbfdb260e4732eb7e48ead7d5428ada620a126e0d9184290766f4560704f880bcb1cbbdc7dc80c8569b90232a3615b78221fdf8317b334e3bdf6b8d60bed4fb2e5786c7f315b1b05589a7e51e1c4df8526efd9aeeb45c6108eee2130c3e8c5783b0ed5a8e7fae311379b3adaf8dc1358a3eb9524503f23eb89b8d6494ead5ab7620459d312459675c7432931efb66978318f5d311c72f92fac03145bebd48968c104a9d605cf07dad5cbc6e71051db6766fe912127bed03183a468d263e032737c07e38ccc50644b4abcabd94754de9f5da4dbfb09e9104092a5ff851de7466beb3520d917711e993c8c8aa184c76939e4422a9bbb9cc48ee32079a7d92ab11b7e16e4b5d3c56bf48d6d8681b50e9fbc6180c43a13d7433d02fc3578fb63b3eed2a527db7da020978ffb98262f796808937a556ba06610a5beef59000dcc22a775e3693d2678707d297224ac9dd480673eeec5d796a454c05c8a401ca86cf3d19a89ee81624721ab8233cfa660ee5f58d9fa7f03be34f488bf991fcd0dccbf45401f70584c0269ebbf8af386d8aec1354937adaeeddeafcdeef97afb587381afc8e1c493f351b8faed6efae243efc49ecbc82c1b4aa4511c18223d0723bed60c7a79dc74de94930fd5b0e3b2566ce29ca975881364097dd454bc408f2e2a728607834a6ef76f5e90f6cbcd99583c8973988e8d85e0601cd4bcdcf523e15afbd0c865b244a4afe873d709a6ed814ed81d4de9b2285df92623a8dd05098031f82020ffb30c94c3f9714aaad4fb3f2427f9bb084d45174ef42efed8d5712f44e19d063180a16953278f79f9e1528df53d6c3e66dea09022301d1b274d05f6af1114eba1838d319cf8d5f5bf146b843cf038e076967be6e4eb7b2d4efdc0b8abee8def63be310b9e7ec2284cb8399b172f15d6dc3f326bf86bf2c6e8a3750be0e75a9a803734f24a3b48eaad97a8a7c9229f86b5b1d154f7476f04dd63f49458f3ab97f9c697942e845ee06bd0051fbec4bea329671fade2caa8441daf65a8204b7f99a317570b2d5ce795db24893cf9676e92f307f75806716391506b0d1e4a941c801838053e05bbbc31e46315a6067ab7a9adae8274a7f104d58a934550de8074f21df8cccc4d6d83a1c45a9bb5e750fac72e51fba08a02637a7af8c6e4febdeb79e545623aff26dd36e6ce917b389579e73ec207c6b450073730cde8569e8a937d1fc88cc6119e7b1d7aa99267272bb4a81d12a42efbf076a399051a0078e9a2fca54c39b78d6a5b1d2195ba2f2a8c43d28efb2eeff9f0811f4625491f39277c27da5e973fe8d2be9fe497c69c2d3f0cb38d69f07f0ce0d9c08c55e38190a3f45a077c0c3f463180805ea7efef8566a98b14147e0c60ebcfe9ec5e7c8585531072ca183480dd32c9f624cff952fc8cee9c9c5e44f954461d80253c54925ab6bd5591111d86c6c1377a4f3741858a61b75825c03b154f38b289ead4b1022ce6c4399382800ad5c353e12c3ebba2c043dc10e22b7029b1cdf553a26b64f52b42b006fae2cceeb10318b206f21fbaa5f99bbda6364efd41c133a4b785f43e352d6b5c97b69c990815f2b83fa3bc0da49432dbad56ccec86bf9cbd1f39c166f7c4851ecd21458884a2cdb1ca18074ac01103299b42371522472a11baa2c77d9aa7b039a1d0fef4f8f2df1a79b5ad7da362d423f22372a7a6023dee87dccd3ba6830aa505e715e61aa090e4aa6d37be2d39bc4cecb7a6280d60493a018e313644c7d7a408d7d9a73be5ab41f558e683a609dee5dfdc3f9abcbf651cf43ddb7095cc12fd48182962a19eae038c95ff27cf39097a8e3fab189417af6a5ef595cac52846b85924d0680d778f70f721f0d7020925c8464d37035583c8b08fbaa1b8f450d939ac9632b1936851af4320999be75e8df399de6184df93a4d77cfb0492c9d1e64122bff5632fbfbccd0816ed396e77807f5c6541ce4a3ea4277c7968f44e9abab00ee881e9f551a287ced2d6cca8b75a7c2c98e7cc9eab76bdd3626640dff0b90fbc06963668876bf9710e58546a5af0b30156fd30b9e0e3457e58684dd57f478de94a22810b69f78c0dea608169467efc26c9c2decc831c8c720b75cb0c090b4ac44621e9fa72764761095f1fe0a2a9a584fd4e5b5b5a668eefc87f5108a826667427b4cf88b32279394694456fe395ccd58b0c364d4b7c3e066d63412b18de6a79bc1a72f66110af61cd3a6bbcf457127e5ea9d93fa883eaf95edd7594b1d066b77fe89aa1e56978b3a1e0bb8f2f36f4e10c306a32918d7774deb7b208875890331dee9ed99ea6a7011e3569ed2ffeebbae5a85f81b543f88ceb0802d2fa32be03072e48557e7a199303a20b2f0223a7b28e22913f6923d87522b770e39cbea9f92d80fe3abcfa8744ae4117de9afa78048cb69a714a9855879dd1d6610a87a7849d86d32b106ea674f7db4bc7af0f80951b56b79936f5d5fa4cae960788914d7a8a5ea4908cf2090c5894425298699dc28178fe99ea65df3a030fbe319fcccb45f0e28c4feeee05096442d2196f0f701664c79a5af58edfbccadbc3dbd7b5b48b5b4b2a45f11d778f08db8eff08a6b617adfe6602a44901c00bee913b447a6e3625e7879f8ecc15a5bc9b381f4852f5bcb5834ee02b25551ff75bb149f3b647a073425fc4c91c2a4f75c272cd23f0a7eea05368e14ac77bff7c8cc0c8d218475fe97906f074f90955b8b698f882fa1ecb64ca0359b1cd1edf8abd7b4fbdcf6ba5c70838ed2adc37f08f277c47e3ae07e006dc4d4cef9d08afb751e3dfbaa95d3226b4e224799a47095e93a43b39f522479f745e4655780596fd1940568254e4eed251e444262365ffe8d26fa96192b2edc5f60c25807fb00fe0afba2823d2a0b13d6d1cfb5b667aa36f9023c01174adfa1d25683d5eae779441371a0b7035f435ce8150b77ad57839c1d5372fd1b4a637ebd306cd9822244aed9c46c605757f314c067d408cf55639df7937fba6ca19dd274ba549a6639b56bffbaaf031c12157b80d7d5e6dfa053d6bcac13ac34d2521ec0e274fd79c153d24c005e50885631356630de42a453568e8d5a45291dd68a30fd6dfe7b750e968206304c247e0c2069a6cdaca6bc98018637393598c82abcd101135dda9f406dfe78d9a55ea158627ca12e93663f69e80614da23e3f5973537aa9ca7b68f9d489b3731ea8c0f96aa2d5d138082c774725e93a84b90320bde6ba92f22fb81f9537209f0973cd55af2fdb86947e8dbdc042384db1b91e5d94b9fb83ec4012060654bb8aad4825263e9dbf7c72ab15ef881de6e55733bb9a5df7c52ee18439d1c8405927a910bd62ed3b0f4a2ab6c7bffbf7a8268c133b086cac357b92f722f755fa7c29f3be670c4b3c1533227a53706734b9ea48f6b3d5be0596e7c58b0ad630cf12646ac80ea954e5f1fc9372f2be15951dd99b3539c08e900ddc4c3ebe7a10d377bf6c043432f4c1d24800e4f73e87b9cc185d1a556f54c076d75a89593687b1e3044cc112c0eb6df581d58cc5e15cd00c5a2aa48682c43f3767462b56d9fbd85b91f86661e8314c7e093d2c4cdf002cb67d6c9f5176db05422341f5d9fc43aa5af8e4aa6bf5b04e60991004c926f03a1e9d583f95468ed278eeb0be926f80e521911b054a7a39737a1149d196a4c4cb165e57dbf6c5589989df0f31dc22c0639884546aff7c4406004d10b0c7c9c06e76ae10a24b99ddca342f1f63c086d741fb108778a67687190dbd75f9fd49594d89a6eb8c15341a35278e2463fccae780de970a05c7a31ed36545dc67d548aaaf5c8aac19d6d6786b53ac4e71092538727287cfa3d32727496a756bd1d2abdb3ab5e8e8376162209ef7638f35e298b758f831e4f0d436586d65f261334da5344e7604cf64ceda5a1178ba6a0d5a60ddb29e6e09420550b5df1822723d3dad84d2fd6b149a1fe8c850fe4d4fb3afc179e074d6a994b1160f2cda3c98f4e775cdd1bedca8b0250290ad0ee8dca7419c58df6637bd2ad87e53f7ae616f0e5bec188d44e4c82ff10bbada7017ff230d7153874b1399eb206cccd2e79aa9cbc5d72af84a3ff94e53c7d08a9a497b2de0d46bbc688af866fa7e21ce1118846209f8e440a8818f3fc842111b3d92bc2f889a76448d2db5463c2d41dc7574b48cf17371e51d549a20accae52f498ff6590fbb9350d8f34e2ce3704e089e985925442e693d237576909c83dabd99bd1f85edff37273022c608f49dad2bce82d9bfb54c7d49f4393505c6feed6c425c0471a9689f634f329203d0acf3fad1e119a08288dc1eb6928f8ce5e1072c447fe0b175ace6db4e60149b4c262111122f3fe2792faf95ad8362d080d215f410310915d4cbd14270ac0ff331aeb4bd896eba6692b1dd06980fe3aa16c8d91ea9fa968614aff56771f58e2b945c82b48c5543f6ac71fe9132e567a1e528bf90096fc33d35a3e0f64766e33957759348240ae58675b3d9d52d770e9065dce7f1acdf6b7d1d9dbaefb52ea683bf55715dbc970a9c117e141169fbe1f45904d88309ab2cf6216318f2d69d3f3e43c4f9acab6b50638617e2bffaf5f02c1330b65fa5f29b683330026541644f18627ce69245cd6b56307876ffc9e2109428e889c95b7900ccdac4e153553e7050721de74f3990ccaa95ed9143e775cd64f2b60a4453ccd2d10447dadb00d82f7a1aa4a2078b187784c52f76b5a836742e6b11793aae76d4ab4971d03b0a0aa871c6920b156d4eddaae8eb4e57654ff3d817d03f5a5f5c2ac2b791888500dcd633c7beaba73083ebb8cb1b877dd0c57d2a532e81bd0392fb4d953d812957a60c9d49895a97a0dfad4b33dba8426c95b6d778991e361803ed3a83917fafe92f7dac2cb15363ce76cb5c96a94509f0cfa572c66d297306c2bd50ed6299a3c088fa61bdf06487af90dbfd12aa27cce13ec250df6209e7fdd6a8cad358cfc796290fa075ad2db19a0016901de72e7d78383862b8cc8d4598f35438116a1b9f790adaff87ab8ad73bd34da1d8dee8792551dba18c7107dad9dc84ff545cb8ca74f5dba2ed6dc73f06cc00cd9e77d45eb7e3ae0d281bba597462a48346fea0aba525ed492a2809e25c42b28c1ed23d5b75095459c6b652ca6e9fc8e57f42d69adc505ead0fec96d7156b9cf3364fa9ae5c2a81778161e00cf63726a51f19911e74ecb53248407328002c80b4b7c71e37150db6b32b3907360ef0e46553a69d314051a067c300572a3eca1d2481a57a743eb5d00a2f977a940941ccffae2050be5d9a48f5b3f8b935befb7f3b931047bcaa207267ef8a5371f949134b5028b4b817cab4d5608e8079992201ebf21506323033ab037ebe710753ed6d40cff702024a8b47de9b2c3367f4f4ce9251a5e3885d0d58efc5ab94dd411b12d797846b32ddf14a7149818efe8071d13440d45c91616dd1d6949f2651a01779c73d9c3f8c9fade56a034485127c383bb7316b71048d9b2e9bb3d267cb246888aa85e314c97636a601462962c9b7d229c9614c7fc27933d2ceb56225f51ffe612b73213d016446090e80404c71cd18d98af263c3ba339695f36d4770ab8f62edab8f54605f51e8c12f89b04a5ac0419af55c207db019cee92b43bc9dd1d3eca33819369fa0b98c12854cb0ec93c165adfce835c89d63e2c6de97dfc6e5096268464e78b14831b456d084c5e1e333df2914a7d2edea409c9ac508271bd8d6c8e9c30bd5005c74bee015c10d8ac44c0c6ea29675792711a88a4a82d39d72f0d6a903f5bf9fc2a1d721761b2ae1ca86d987066aba68a5fc02a5b47baa2f352b30d82263c23dace4886bc2f3dcda06e9d09390f6ceff88a2d4fdf3d952cf333b711f99a67d2b446a8701c1feda64d5f7843f0559e0a5d0ecd1fb14b5b121821b8f04daa688d33236266e46c577308a4ec1a105cd451c0368daca4d0f55dacd334c3e3b24adb84f4032752a235632b8c95aba62364f02988aab21f3b6c64d09b88ad3c113debb6b42eac3337482ac46bfdd893420bf6174826c07df1002f0e86fb0aa370f1d89433226b42b07de77a056f35839b47ccff40c65a20acd685369bb31d63766cba3f48c97199d54ccc7bfe2838df04445447f0de161444932d4cc2a2a56707e005e09e9fa708b58bfc1e1b8a85f58d3ff58ab11836fc99f049dac48c2f0acd18f9daa81d718cc9658353e98aff7ba3d7616a7d646563a51ec8218bcd394d6729cd5d73215c4944346e2fb161dda7451a5b4065af3b0efec661ca1a72dc30dc8be551ce97a26d76c74f4a09a964152877249999ffa7a9310fb2312ceabe37b6f0069f357a0ce93ccc4b55bb5ecbc8b0c178ceaf54d910cb83b4433185d582db571edb93debb21ebc2229f8fa410b6324f86113a9e130ff688d61faceee193956b76c65fc01e7ff9c291fc75993737651ea1400653d574e233b24eaa00bdc5af8a324b7db26e96616222beff5876b1f9391613bc669f65b84172d8b6f889a4a7853d0bfb276fde5c638d990f614cfa7407f0b470c8c3f52e9b195950ddbc66603d0d4fbac7c210a3d329a9f02b1fbe201cbeb8d5831088e4a6100f9a9ff99b038497a83811969c6c38f6f8c688b5f65270df0c4361a3fb876f032c436d797027b1f5e0aff222765575e9df9d3fe01489c497bc1d95480f09e24f7217083616751f539535dc9e3170a12f922cfaf03cabbf99d72c36502a2fc7fa223c0d59780295c3c7a086b6f87f1b401961ba40b66a76268df260fa26b4fda6b4471c6ab278140c5d6192d7d8d4d531ccca2b921898eafa4e081f358b68a81353fb54f76ba7fae95989b438aea7faee2f8c9740df0333a79a980a5a2e8d23cfe6eed1c20facaab00a9c686d58cd864451314a5d0d39e3981bb4f93b7867e25219d5dd2ac19d2af9fb9c56419e27c1aee03d439ef9e99bdd3ac30eb13adda45855819a4562e822456d5de0a1624cb75ac4a26b17a50936a3c66d0a14ffa25f6ed0a661883df0d3b3c44e1ec426bfaab55edbbbaa5c5ddac01b7511ddb3648901e6c557a7dea82d23dfcb922da9fe0fe434fc26fe6c855071a425bf73cdaaf48b0f84bf7d2b0de95f912b4ff74d37267a6d07f2e016b6b0269c3a33f98d6d0cc32af102845d5db9c35101545897ca4c30cc132dac9d41a15138f00f7f562a6a0bb3f549e4f00949a67220f6790b87c44451bd88dc2ba1123a1f586516ecebba5bac328e089ef149d24e7b16e22eedd910366eed584ee6231b45bb4aa2bb43e9c8c9ed89701fc7d9e9ddcef5916a63c3149e6caaefa12f77e16fbcc4fdbd96b3451e0b325a35fb7a498e151dffe87ef9bdccbedbb1748b27555f5944634230bc4cca0c7874b3c00334f62383d4487fbaf9f7044d48666428aeae54a984be54fc7e3cf5664170a748e40756e50a05a991ff0810ba4541847cf2d1d0caeb5f3c18e85ddc98527315c4d7f79dbadd896f5cb3716a3089bde40ef85f73a6ef9db667c374fcfadc249f9a104047f7a8808a77c550218982eb47aa98c656a3bbaeeb7d8919d15b8b879e35eb1f3b15867cfc21d5b9e55d8f00b9bc856836a0dc1b06a2ab65b6279670cf091420e803d5716f942d91c7d4a9a977891a2373a42c9e141601f3c91c28758b25459b36bbab67acc4395ef4a514895d0de2b735ab277a55d35cdb022f043b7efa7389c76c12cd273417d9f068e206b1aa0ec023156b0b9386d2c6280df214278df4ca11837159ea560485acfb889cc6a37772474f57e4d294947ae2d6567dee9a724ff960a86a7e4e3b03cc4a58966da356dfa1687d1b9bfed7d61ec3dd70a98eeade2f868f523e8c8e0999eaf8da708fab7e81089196456c5bfad81e432c666c5e3738235b4ddbc26a1fc54e9a4bd2c271d4927c534d85a1585e987a9bb0bad53ac5968d87f47d41bb2578dfa82fe82801ad4487afdea5639ffccb58ed91ee63d9f7d8f667039dacc00e5b39c8a158b2a6256122bfeb912b9582881aa6d25beba67ee9096f666c5cc19ad228cb91362d2083d21e47f6588976a4fd793fe45bf9dbee65bfd40d87419d95c0046bb30f0b76daf4052040dca9212a8e3ad4059eacfd7b11f4af7070e3af0f18c55c772307aad6b51ff7ae2ea00c7c3653a83f9f0c71f532ff4bfb346f5f4077c3652df8aa3d6bdc9d9e38c9fe9f5afbaf9d21e9bf9381ec9bf622dfa69e3e2b8bb468352ad8e94dab96b833088bc18fda571c84f586ab254c2d31da6c7a2e179c573acbeee10de49394e85a494f081c623d13c8ef3b57137cdd34bf581ced3aeccc7b37126f463c25eac3a4de35480dbb26242a435f98bd820d1b0fa445fc96224b6f784fbead038768f48546c8b658466dfccfb31ae9d449c8fa7e22cf0512019ece90d9b40b3c1225e64a4493f36c957afadf6c3e8d5bc45cad80273220885717b617949e50e568ab302bdb8247dcdf82c5dd5ab5168202760b494f36373af5f01647b7b8cf8060cafd1b3421419bef0e6fa30c19d090d878ec536b6de28053ecf08d960ef1e5201d87997f5cd6d7d1d32bc5b64a05e1494fe9be5ad6fe4fe91b1a2eb0c35e7c3bd42a0818673a83ad746a984660269fc82cf6fdef5217a90dc61874f9dd06292694d27b01c22145b170a5726b0312f6d85251dc5ff5b7dd21c6e8f36d7bb1130b717e36ef119d823dd0a90be4beb259c2e4eef3c547afafd09bc190148a814c7962982b586c4dc477c18585ce4b977579a8226d9658e24fcd6eca4ed59bf89952ef7eca4a1d8efda7e9f0c86374e0a7216d51f10bc64c9d3aa6519b4d1e919865d66697cbaa3640c54178da754a3ecb2ddd8dfd81b8356d7b655717c8c1fce86b76e816a4362ee1cead3f1ce7fb45c47b9c9b45606eed93aeb67341b16cf2918dbefa7a8314a5693f48c1253e23be3c945f9e9627a0406c63282193c33b28b145572ef3e05cece0ae2749c51c113415d24b7c963c2d750631c8b3156f0335c485dc570827e09696c3a9891273db20c847830a09c569385286a7441ada029fc0e5510064290cc1b443a8d782890008ecf8adc317eb45120c7d834a169080294c5af21af452ae33fece22749d0c6aa10b12fb24a2a13837a280f905cbdcd24747e605171cf9a9f2f1ad195f8460469267280577c7c381c28af40f03b3a314a567313736326d083c8d2c8ae9ea1a90b78731840b09fce267a64d1b4b43eed547ea8a975b0aa36a7813c5a0cfc2d8b92ef8f8d32282587dfb5c3dce6df879fca56b89a334a76173bb9e128a8f7f8dc8e4b8b96b8d1de58f1a95f027d101de1648f8a368c7a57c18692eac7cd584027f76e927f23f2a5a528c0810b4548a3a140ece8ffb4faebd6eb787adf965dfbc86b3cdb777cbe46bcf0c014efc69e202d5c902afe259741f595d13f560a1b9ae4956ad2b9ba8d848cb701ac94e111a68f2e58859c13707f90b2bd7cd5efe4a2cfcc11046430ea5f7f722ebfde937b93551e8777452b6d94e0306379bb7a2ed5615ae9165ce2b17ce519482fa258998f27b499338ced79c6c4aa5aa80c0f3da6c392c6576a7c8db197068319520816d7eaec01ad5dfd0419cd0c4ffac7682c738823ed21df69762ba2533519776154c734634a6f77a80a7efcb72d67c051a3bf79f847196e72dc6b711abce070f68643898e064445d5dabaf9e162330768163641345653bd7ae150e161390e34fb26b9fa4ef0a797d683f6fe2ce6e6bac4ea374da50ba8f3b528f78a9df205264e22563a7fdd577bbe532e67599051a5a0bf31f32f844210d2a52e4eb691d008f15a43a0012ef2f4062be534337b5b82a83bc49a968db57823b812c7cc8c34009bbe5f40148fc2ee407b0992ee7afc5217f784e5abc7cccb6f503180c4567eb2e692d94c058843662b934e45a3eb8ffb7045abe815de0b8d5fe4b91501d19a59cb969eb37a2b41c34259122a5ad86c92223756af21afaca14e24b869e73241c0d61e44ca764d4c7eafcd8e129cab59a727d01618a5cc88db0e8734d55ad98961b06714cf0408971efff36b41cfec184ef3d6d8e315874314cd6359a44792d71bf12d4e615d05448360f3c314a93e9845e57ddf771fee739e1eabb965df686d61962909ae930609ae07b4b3da421340d742cd7a0c167b1e3f0fa726e93fd80b78bbc4c1a6f8039e9fafb79e8ec6c625be2e5e71ce970a9cba1413753ad3454cbe8d5f61be18ffb3f98fbdbdf0d2c8f597d4bd0091f217f6b5e3d4c666f48472e5da194984aa4d7b425020e8520857b407b4e586846c9bd874bef9252bdf46699889d827f4c3093a63cb169628e28d2a227b0027b63a45b24b9948c9a907451dc85245451b3a4f18c1b594a49b917ee81a7d80b550b6b94553e17b8ab4be12951faa016c571b261e6dc940a436f7825dbbe5db2198dafb3d4239b7f63b7b8fe9aafedae1cb94049e13d8d76cd338728b7386fec6b23f69ba9e01262d0b5d6f821cc73467dd4f828d08a80cace38d20317cc4907943a520fc567816bd8de0fd0a053ff14bd6cbec0242ab3e6395e3ab55837950f60c768eaf49bafa9c315fd61b5483fcdcffc2599d97cf7c3cf585ba090990e5108231d763366043492375f10f63f0e29d54ec760257f05cb7f3b825d25f874440d2d0644208a5b2bfe4636cd144e8007cd46284d2a5f19807fe2b93cdbcfe486bff3c3c6f14fd4f99a93879d6c09127355da9dcc7ba9dbbdcac048afe80ad64452e8c11f4c174e3d7c22898e25bee10edf06078d2946ac6d30ba8079458b180c1a768aa2d2eff0c2515f6440a6785d4734b761f1ea2cc6f48758a869bda9a6f5e93f0af066078e4d0ca34897f54c0d2d41e9c1a8be37d9e23630bd8ffe55b78bdd21a0e4b42dbfea440d5d35e438bac09f3fd510c55091fa9b5f3f209af95ee17070954e0c5018d3a2499082ec47ebad9acccf4d1976e46642a0869902cbb4194e9bfe562ba4771d1ebc92dd054127fe06f0c256a7464bd475a55697dae02a9a1318249888bab05609d84381a9e5dcd9d1630f8c888131f10d8c7350ed67fed2b0ced3912126d70443c5dd56822525f72fb3e62b583b220f1bdd90ac0e7ed7419d05294d530cfe386353de87c40c97e8b5498828fd84c1584090467efdfb25b9c9729efb1e1f7480edf339987f8e495950a3bace0df8f9f7987881cc26ff9f540e0e422447f702acf58ab7f8a589e8308eca0f38d5af41a636b380d7e796183350e6fd22cdba9e63fa4d621b6143269b63612b068203bab79f75334c4ed837cf17f3dc2d5595594c429eaf93fe6df04c65815b2f2e03d39cbb0b3a1d6edf7d221bf2dd1b8c39e0b5f0cede6907352e9b25ef8b2988421d617dd5431805d3bd4667fdaa48e6efe9809aeef4d2bdb3d07219a81e6cefd9d471c2e41fec6efaaf87b6481667cbb0f2f3e116a74d769b70d396dac3c581a2ef86e69e3047b26fdde246c0bb02744c3cf149473223092ee9e5b1619c111bea7ff13085d2386ca1825ae57e2ac72d527aa329ffcd7787abadee69a678871ea049b0a072fa61a09cbed3b3a71b705b9c8abe81b5db0fd8178b78c47231490d0be8bed125ea5254e15021bf300357a410c546c23621c8c5e3dfc437900d552b1c0d2606967f9a2d4d313741479bbec130aa16a03aa9a16344276aec0180cb2484c4295489f1f7b6e3e7b5173f06bb4311d9953e57dbb666d94c906c3c5ac92618c556df4a995cab290ca66a99369cbb847c6b5b58a033e6eccf3dad9346884ba24e6544eb06e58fe8177a319a75d4fd332da74f1aefb5fdf73c108eb25a69eb41d967872ac340913ed5592c226047e5752729555a972b5da0c31b312043a8199d1ccc0fd7f6969a0e2e9735da15e072519985db5ef511c4ed56829e7501450d1698ce23b654788c48d9cfb51d8a1cbe11bb71eb8ed9b4b8fdd10d786714ac07d99bd3f03e2a489947590c03f522d87af030ff810351fc57aab8f3beb952c1d45f083921ebc943ef83319ebd21f5ebe22460e6eeeec926f0e4c9208d07cb8832d9eb720f63b6930feb2ac43bdf6672ff28e943521dd12ca7a0f3b4819ec195acab1dd4f9a849e720e74abc472d75a143c3b7d77a4323dda5185f0ba64df83866f8dea2d5402f6ae5bbcbac31756404db539bcf1504446b491c8b25387d8c4cb146fd35b6ab7c67e3236edf6cfde3d8b6096c4f9ad2dfbdf88a477925425ebcfe6a3bd3c6e8c75a2b561a74c918715d2ba3f953524dbac05b8ca4b0fbe8151af8110f1028e51c452f30ee75a3104d8403a39455277f71bf91e318ffd762d7ba4db7a1cf4801852db5d4e705ed6a0589b15ae24caafd95dcee5df9605d28715a9a7cb03ebb8ea8f15ae92a4368d24d9700aedb94269032cf1e2d7d2aa3d29ee4c37b3fa8bd1a1f544e4acc9ce890c9a4c102cff4cc1da7160dbbd10cc71aa481860dee1b7400ac0b932b0e60a1af19e1e84ea1535c9d3ff8b999c8acbff45a676f63059caa1a2bfacce492255cb264d2e041d36c3e69053edfe926c0d98d420dec9aa424bd5d706c4d3fcc8353db356037adf735b9e84781fa1101514fb9df49a30655a23341c672e95bc9c2c239c03afc17e06ac34685d216f01026f21b7dcc7318d5777f95b5a6355e8f5c774eecba057bf0c112851cfe449a53a4654acc25b788843131031234fda3584dd4d4669fdc192f7ef92b2db9e9e418148c25b75fa42913ff51d80d76b756084365eb397d00d7ea172bee78b89f39bedfd37067cd641a646d44a84778105f06ad82af57931f82faa1b2b54db9e68243626cd1fd50412d281a28f070dab26ab56c45c723965c5382439c2c4c6e7c58d73baace189dd48b6d2a58c98f343e6031e1138cf4eb0598bc75720ce7cc03d6db43079779ab10e4cb07b94d7f0fb5ca37ae13049f5de2f02efa854065fd91294fd6ffc3b1d906a1ca65232a663313795fe27b554eeb9d1a79698c7fccbc614bc1953c737edb5d9bf4681a1a07a6ee5805b70ad077a1a621a9efc4e129e519e10208b0a9e4c120ecd012145ba35de70d6a9dc930644c644e3d2feef8a9d4c6613b3755398b56a21e8e687d33ae6fb1a54477a026a47d72cdc99ed0221d63fb61199bdca92836e9d7c6da1b9b94c7709dddd98a7328717c03fc629d19b7301df29f5dd9d9edc36095b3a1d282f72d5cc00b0cc00d3acc8626c0e7591bf00336f746a42d6b5a3cec77d29578f4676c37313887c4f9b7b935097279f4db9950b68a3aaf9e5c3b0511079ba9d7487085f6d37ea435b9324cd5095b9206e155dedcba55d69381372e9d02f1b4408c2eb018fc07ed82a89eb576dbd69d809d77f441dbd020f09325b578b4d4cd6070e4854190f65ef08249069af99af01fd3b105c58ca302d9233303c5ec1a65ab693ffe2b3df8663349d989256bd97f1498871e2ac8884878f620b265d0eb36347a02ba55245fb85eccab7f68e7a7ce528280016768694ef25790c65f93cbea4be8e91ff72a63ec4da25dfd26582644b94a8a2d050b6e27f057822d438070c1f6c96eae9416a218ae7be7d3a3c28ac476fc63f8c9481bf3d6aaca1a00b0221fb0636ff1ac578a4d2b482a88dc269456809cfbaf091bda85f9757441e1199add2d8bdcd1b3910043e7f6806dd6bc5875efc10d99abb6326f7b84f044b2529bc1fa398a49bbdb175971732e458602e2abdcaf4b3751153bc0403ee92143e50095000c9a32deb5298e0ecc447a9230429682cb74d5a2e3b8f3706771045c75d4305d4076cdbcbd65f27cf21c4020c9d76a088f5946f385f2b516c380fda3db2ad37b4303671afed638f49301dc354a9050c26d784ad5a1b1475e007368a53e2f01f4ee39f1e94162792800433a120e85b2f32173de9e6f845e61f34324fea563699ec00e161f1e9ff64a848337bbdd911a0c4304200291e2b66a42307b965dbfc5bf08edd93c15d1103f179345d2949745fe998056d9b13001189e77c01c6609008036a59dc45ac8eb5a3ecd6beb8d356e8d7d1cb9d6309bf41f9d200dc222551ab44f6dd8c43956e5b95c95664fc4145a60f9a0e58ee32f34ffb0e3a6a0b19eb2acb1b63352e232749d3417c047543d7379988f00cb6bb579c0fadb4fed94ade53a8cbb8387a13b28451cc740e4a1eb638e21a22e693fc98843666b30d8dfc600fd40165eb13844ac915c02b6d45f0d8a640bcda3b4ab8bea9ef2c399288cda20376cd681fa20e1a3486589303706a594d576954c342d2a040564c42bc5c31ec742f526f0d434cc8c1887b75ed4a2341a3e7817de6d8af43abf9e98caaf86f623a7b2f0c41c8b5fb6c00e50122cda0c7b4c181c8ca3b89501d7f9325d83626276627de4dc3f71a2b8717210c71a8978db3fdb805f5e2ec5e59e06e862edd335be3e0579f55338bf647e1dfa94fd2279a94107f8538caa0e141ea9eb5319ebcfe589c65d41c8ef0b1ea6a4f1f3b8d0e54f00985e1e4671a8dbd9a58ff72e04db0826519721f5be136a91249da471e082048c04e696078fa2ce2dcc89ddfc9d514d060f6b3b4dd98d5ec1be9eb61d297215c0d0547cd442856b27afb188c492093d76b522ce02677b9523d02eafb6db7f09832fe1e1891fbc5f0fb07fb161537ee86e4c23e1e1c801f7a10e4ed4446e3703c03d08f9728b9bb9fefce40e80ca893a64ed24cf3336b985ffe4f7ce50b56a1b9406aa2483453bf4364d10873d072b09fde278751747c8a35cccce375499f8366096046cb5a9279f633334721c2095210a978873e2c7a748d3599d787d1157c008950db44aa471aa410a4e961740d57b7ace4699194aee4c33fd0d3459c044eac6a6c7cfe38354e9d8cba12e942ff495f2f29d747a5a1640f9de1c3320b58bdf29b8957766c243dbd326d1bce3e9987e374194040716cd0ebcbaa278a0d23a79bc531b5397c8079e4effea7bb8342046d37c8c2243decaa0a77f9753d95e1b40837ff204cdeb1b0bf10bb3240251a2d3b04d59ac1a5528ee54471ed1576dab0272f54dc4bd836d63c87492110eb5f7926327f036515680e86aa29e33b5ec66790c31e01dbe05cc892360652ebc111953f26d935293f59d13025abbcf11e024db79ddf4d33d7706bcdc93530fdbe180fbfc8b296f652248a4ae20dd59465f38faf48a62faa0c1541ae4303343dff174facc88e550896979af88f89659279eaf36063212dd598c3dfd1f6e72b741db2bdffc4e5395a3301d7ae037df4907d1fc0138b1246dec33cffad65dd4760c3a3197c41b719fcf1e3e72aeb243eb89a058842345ef414717576eb58ebd423c36e16487d982f50de02f2c3c29c58a30ec63685ce50428d91c38232183b1affa4ed2980d9a7094f9449ed0fab3f4f93c4568c7772eda6b428348fcff8fda39a76b95a0d3f009ff9c062f9a5a405fda1af998b4082c68b6117890968ebb3985dc4bf786a8f2be7ffa449c383ec34ada9b2cdafc044ceafa961fb49ad6cfd920a221be4b5ca7de584469aa1954c549d6f15674904d2f336c394c97042e2927c35fc4e5ea38f1f8390f911816715735ba670000f3f227e2e2a103021359e7b8d6f6f29f7ad540f886795e84902e9a8517ed238ce30b8d8d53eaabc93f641c06e3a9767740eeaa6ca77744340d97d5f32267a8c7acb2209793ad5bcdc44da7545de91f4aa650e9ee0d7078651da584219c0d274fd02d22433438cd6bdf41adcb92249ae1b78e064d5ca54712be72a150efee11d5c74c07ed61dac7832c910a6913e3528374ea1b18d8b4bfd1ff6628585c2cab8257047ed65dac568ba28f3ba98d820f6e88f86ea4d58168061ab064c521dde2c9089edbcf4b6d239d2c8a099f82f82377d332057cd8a762f670c4ce4c0c32bee05a62b5e71f430a5e307f8ee59f61b6030a33d75e7c44135747f7e5508e5272142fa8cbba272a6a32d0045d9f6d5b3babc4b8068b424bf9f3d92e12c3c11a711e9b175c94977ba06f897aab009c194b4898e08e1d4c7b96b4d58c1b962e4cc99d9c068e4af5f5ad91ed2c87db279c597a681629fb2d5751d972b4a313b2fe42c9434595fe450d64b10f166f1f39ea4f483a633fa521c08081152bdf5f4ae4eedf5806d73e6ffa0e7d90e30cf0412d07a846ee84d901d0f48a305e87271551be44e21475f993524c9100d1be3b32169861efa7f465f9907bdbad1501046de9b9cc7923c1026012a509134af3960262d6df080655ae8ff344945c5fdbde83f38c13f58f67ba9671265b9390678eb1942821332391cbe8eb8c536d66863719ad3be9eec2cb2478e2ee3c919b47cbaa36af7bf3b276daccb9f6d4fd8397b51f0d5c9829e30a87eb8b5c13522d64639890ca39388b46f7beeef2fc5ca9cd3fe638a212c462c483f848482fe5c1be9782225f58960b545fb0c8dab516a124ebb7210d1895730c1ab81d461e9f0429e4a3c545fc6b4e32ae437c4192723c7c96963565d315fb417b05ce87d61b9fafbcc6c960715879005943cb5815e0524e4f2550534a8e5dd8ad6fd47e72d500275bbb67509f70fe54a9409878ce9d710e8bf2dee87b7133ab398bb479a3c29abc4c316d08c3487a7889a5abc7b00e16807669a0350e092b4698c7679c791c6b7774450d75cb4562a77153d876ee4684733449dc0e13b900378170c817f10b1f804df330e1fbd0899331d904f2b1dd9327c3f6d953ad97e897b399c1ae0846696a130a25068eabaae1f71749c5954d99543af7b217fe89938cdecf69e70e51fd8ac1f73771f25789de8a9de489308cc8d08d8b2d08c7756fb7e7e7c787b190bc0b68506f3d977f35ef910642e957090f65ab8e01c5c7a9b153ae5bfe70686b60088e962ebc8817e498acb0afe7939ca83c3c08943d9bf14b892e115d8a8319f576f11366b5136ae447366b53a25705bc8aa5c5773822506b7a0fac448ad66fa1eb8f24c74115aa1bdabdcae4c6cd11347aecf4103e61c6e0bd9926e0ec68e466fe6faa29c6f1236cc40ebf716cc74b1e342579058fa2f547b8ad605e284757699aab7d1539b90b362f30328f0440a13925abd9f1f8a9ede627882dd3bc0349402cba5f5c621629f9fe69fe20ef748a3f0a5242bb19921ee5383bf6d90bd7f585fe35b35ea9652a56e8e9846e82a8a2a555f4d54a64a28ff16c46fc741e9bd69a59780fc635e46a2651bae51f0210c8e68761541210d0051f42e43bc8adc588a572bfac8640c359b014f6f8758e786aff4f4d4ad1779d82c991e8b3eded62e55d27777cf748af7c8f98542aba4d8c40c9d1cde8b59689471f52aa715ca2739f6c71dcadbfed9e4c03f8338601825ebb0aea3d318f8d50292ddb85e5361d9df812c15f7a7e3a5737bbbeb3b3e8d885ac89d44eb68ae7afcfaf63d0394dcde8b993e5662d5c8f3ab81665047b599b2b3ad3e2c54cbbc1673ce8c5978882178859b61d2b2fb472efecc286e48bd9d6cf64ab0c46449ec0d4359bc4d6568d013620296461b58324171f7215ef263041bf877ef921d500e018d41a5c0bfb4cdf9f1165fb8bab5a0238f2c3f2e75e30e6806c363419ce802617766fe0a4288d921306a55771335b903ab82286e22ca18e4524d2e565bdd8ebdc7df5ffab01468eaf7251c14452ee5676a4c99aab64904afbf4ae4fa3a585b76eec069958c21786599d8d62e3fe75b539cf4710be174bb288e6bbdddb52a322a06a8904dced4209d41313a3a1417a0e0c247b8533c64655249ed614170ff3d39dbddc8b437b855a49f9eabf5caa8e7b57257b02c1a79a22176d36c39ab249142e07a3bb3d665bf71cd99cab4dc21dba0a0a7dfc0991912c7a1add728b7cd40edbcc9374b76b8cd785539e48c355e33c37abe1a59e3d4d76268b2fba42e5c1e32eec0bad3accaaddb68f09f070ad01a5ae686564678de0663ac36d254a77766bc35f7f887e5fdde6fa737f4ebf1c98821b89c430b7711983b9414ee2022592106c488cb356a7c2587c456ffbb0cbba81377263f5c8696b22919a88af204cd767b845da0af7588f1ab30fe17dd08a772e512998c998435e82696442be853b1539f2c6fa4d1372570ebcdb14da85a63de2455f949588c217f442ba6f5180f9c661a6bc75817714663473aace179ef676babdfedcd6c2643642270bf238d567d46079ad6b432819b1cb240401f7dabc7124c72fdd432797b1ff2f4caee37c1e058a3beb719592680443ef3ac664639e275c233262ab2e6ac07f10d44c413222298e6c527bee9f7044f6a856ae8903786ed42053b71c0fb90468b0f04ee381720cf7f0c9c8f5370cda52d7e2c5590d9957b551bda2b7b51becf28680138346f301e6e6ac33f30ed1fa1bbd732257fdd01511bc69bd51fcb9399e26e68e3a831dc3c9fb4442887df6589dd9632f98ee588bbf48a763ce68ea6bc88eefbb72fd0b7242f50e9bbefb14df5c4d4994affee4d752d40c66d1fd22e129d927a389f339d58f228907c1ac2f013552cc009433edcfd63a337c0a3926ed3bc3f0b7cdfc31baeb033bdcb875609538712749930cec5d43813f669ebea8dc3268e9d0598365e3d1b31460672bd4c6bb6dc72e0ce859de8e6325437941fa714f175ad00ca374f047271de70648e79c8dd26d14fe8aaff08f0c2a0996fd800880bc6e3613e01b4ee6c1546e14da75771a34c4b350173773a9e0f0efa78717947b1f084955af68f09b251c6bd2e597b8fe754fe956478978774b9feaa6ba81b5e293df5083b118447e0bbdb74f62dfc3c47e6465920cfaed2ade3e3e8058ffdbc333d5e0058c493cfd4d23b25f55488864435599aad376dd13d2233aaa725a5c6a8836d989d0e276fed624c03eac455b37783937aacb8776b4a44514b9ca046d359ceb21b1332ef4138327d8ae0a2715a136e8211a3066eb8d2c4ebdafd6de5784a276a495a9111113a0cc7edba4cec438266e6c1fe95a325167e02984193eb882fc6bc9ad649a5e19c254651aee4fa90b39fe09c134317329e7b8c8baaa76b2cc36a25043085e0442441bcc964924813292b882c3b8f61c48346ae20c224bdba4a612d73f69a409430d211c1508c60530749151165015f6a77fc509eb8ef03c2b9d9bbcc2facd7cc89e4fb03bc3b9a121b9bc63f2c40bdca49a0fb13cfba66a20ef39a9ee394c0a6d871f374a0ab1498e9a8234254b79e04c3b1788759f88d430c2d70e0e0c062cf1d35e8b8e350119620c8c384151b57f9b4ee87adfdb1b6eefd16be4284eef9a50694cc9ff981980554ae7ef07443e8954992878c82229bf12e4e1b33168db7aad74849db3485b834183428dce850866e12a6a2e955548ee3a43c8a6e312334a460b6fd3dafd8a5243f570d65831cf4e16678108688dbeaa48d57fd05eaf653b66538e9322114a3e3bb20fa3d37014e6af4e6f2517318f5aa2ad08fadeaa6e1a2f40b289038b356e8cb47268fbb477619956217a0df812e4f84a22e3e7149d2ac7839a0cb1fd0f0794db928e85b632c01ce8465c34c6702e30c8f49c82852944949f417fcdc335d810e7314880abe61c70b4ccb13b377a5be1683f2ab2ccd3e1dba3c2946e119875c297c20b1613c7807580ea5d048dbdd969cdd1e603c06606325a565e818497d1a1f5167df197a8611d2b145d8c6a1e6dc2f457c4d9d1bd08d2435e8020736f2cc2b8c82ee0d8a8f2f25b6634352d97a448275189f5b0fcbc9b8039a55cf8f1c26283e607f74c036de0fba3427c870b99ad31208a73127e0f8275e6e0ed79c01aab63fa44c2902a41b683b34de3bc168dd31b5f3a62b5f120f12591b66c903364010ba37a500be5f3c2bc27374bc886c19b18745bd362dbbf7a8ed86321d090cd7f12bfa1ddbe071090ee0de7713e388f7d0f15b44a351cbae7879163871d696fb0e604ac346c5b97a3e02e38a1b875fc500287c9a566b342111718dca0699c26da7a91626eb0e57ec7d8dd06f4c5436d1314b5adfaaa621fe31d18834d2d59de0a29dae4a05f2af3898e73a5b54e2ffe396f37a73d72b23bcc911eeee4b00182f0c3d1620fd7a8b80f3857e737ac7a0e4c572f1ae9cd026fcb708d6e0f798e7b8f9fb6c4e879dc09087f9a4754f6f5301a334fa58cc77cd8a1aaba78b498fc9dd864caba7651ef11e52e6ad6aad5d66fbb9ac68eea630e146e798fd4dfb2127e9b572d052d9608bebae2ae9050ebacd6d5c847895e08e8c9b0d8284c66de94d07a281aca75156e0c8de3dc2e75def63b42161d6836ff3c860fb8c96b52d08af60a085eb954b501fde10dc5ffcb6b1066cb0052b6a760f8d09193cc64edd0cc65dfb3b0d9d8e61bdb8fea144b1e3ede9822808ee6cbc686731dde369f1bae5adc8bb927ca65930622608f85aedadb4d7e13c1c7317e1b030770fd3eec0f550b575b678eb22d5b11b523f8104645c1c6d85b4a6dcea160810077899035fc0940e28b86f5f418facd7b377d68cc2cefce62a8023de73dcff1a16d0cdcbc896d4d7c3d7b9045af9ed4b83d69331cc2e12729ca7fe524e5f418b7561bfabc081acef4485a6a200cbfa77825bb5a5701331e375526479e398dd59f39734f7b8a15b026ec9ba4cd5c43f4f6c3a581cad7aab319cb30e85613131bfa14fd9e94e02dfde3605d1e0c4fdf81364156fa3093e99a7c5cbacfedb317694880f708dc60f621b1272a0c8e095d8e1413a334c13436ea48bdaae0b77509366a0b36ec28d90f6c8c8bf52e0ce47a034847d61f1235cb0f3a1c0d57d7c1a2ffa7c07d2763d2033eaa345f57770797d270d9bc31bc8407e30814b39173784b00b2be3a4b04df5185d6af04d63a3e2f6e57f64afa16c8b2d7b91463fba1deaa698dc55248a3930ba5a458a903de18992cd34b60efa67cd19224f3264e327e5e7af911497bccaec483e6a0cb6736ebb1c3bb48e2a902ff06089e77e10c16cddcbfabe217fd5374852c822f3d04845a30201e72e9ce52a9c0aebab2da663aaeedd681a585abb1984bbb5ad0e73f9b254fb3fae508981fd719f4565f3dcb1ae40d07c54b36330db84c4cfc96a68d28f9c4bb82995ce81dcdd6c6022fa4a9fc3ff742fd2347ae405fdefd3b834921ad3dc875df454a444aa9d517059023953ce6e98b9d708defd499b962afb2585d864ac3277af9a14c7ec349ab22f88b0e02f5fc692583874e4477bcd7f9aa1fb8d078ac112389bb96004d9028460f19ee1e316e4ba2214462222d1e009742226677c80b4c08f03bd9cd2c47baef8f02b1e56a484bf43a8ba4177b7be1821dd983dccc0b3c291af1f4bb268780af49f5cc16a913975e0ac34362cd22d8c223f8d565dfe50527ff2a0dfb59c429f6c2e94076f2c7a122f46f3797fe604dc77dc5a12fa27d0985dc84c6e8f31cb9c1d25ba262ead3519db57dafb6088a6ac582c66a46c564585e130f505afab25efcedf6b5fa7702c4cb2e8747a67a12ad0b78b514fe1f05d017b00e7b68789290e9db0a9f20d5b103830e23b9bc52801a618ad721a277710b00a0801109ac093055902424e2143872a438a695071cdd81345c352fcdb42a76cea1ebaab6db7909270d5cee4dd1d515fbcb7794f3e0a1c3959bc07ff38e4d08105a7684eb9f53f324d6168bab668f73bb1f8462aacbfd185e356cbee6b815236bdc25f5085c6c1880a8d5b4da361f4fcc7192ff6cbb0b686fbbc773cb1706e66cd4d92d7aa44108afe37a65ec0097315d0f66d40ba986d247d7555dc5d2fa5451021feae1e5406aa4d8f045aa871db0f7c56ce8f36a6bf411c9733cfc9b007ea2c07fe5a135be22ee53e5fb641c88f20bfb9380456dc1f4aabb14958f03b647a12fadeff9bb9bc56c66395aa14ee59442665d9850325ea081509cd8b165c4e4a2963d28a6f5358c9f98fc4db23e02718068bafd7e757a16a28911bb73560682981c02a5b051f898a315955328ce80945361c9d721d7a815d9e6f0af5b108464f3e14b9d555b05fe22f01b91c03dea49c813cc76c0a7690aefd698525bd4e8d69ad50fe24fc78c6757e8013821c0664700b5c0fdff424b91521e43a65fc63cd941738f863b3b46680ae4e3e70563c1d140a402afd11d76f30d0631a81e63c01c757badf6b549d17b826ed26ceec8c3f100a8773f20bde4251ed045a2c926b25f1f20b2c99184029e949574035a6e8d684d3aed15b9eb2c4f115126a0ab6f8985ae985f84bf18e1fe378d32540b4525dc899541a216101b1dc5c6d55b8dfd331dd753eb5eb5905f2f74d3cf6738edc8eebace3a6e870111542c1a18f6b531950f05f0f6e20fbf370075c42b7b8e72e13fb700fd0aa6765607ab36ff9673ca3cdb6288b7769b5cf6cbec5550afc490e3ef93977b3943d50d9783a86e19a491b4bb6b5cf315fb53f92b3f169db67fc5fbe16a48a4e5a10678e0cf7a5e200bba0c58a8b8ae19d558614957623652f47f8f7ad181e3d9a4462f0daca5b1988c3a0fcb198e65be92207b105f6ee4028834fe3a140f4f379a3f618b90b492954cdacff18092e83123f09b3051bca472e7cd073b25a4843b61971202650d2345254bf3068b3588b0c2522756ed4e67864f9b8480f816d11a329445a6724a294c355c47034e9f3bbeb315da7ce11587dea226424df6606dc530069bf237c7d062077b6290d072d7ae5f2bec57d35e4222b9f62fa39ec238b726fdbb4b7b66d5e6f7d2b4f8598643afab34c44cae3420482cca1b9eae68fba9472d873aee07e1b0311f94499079bf54162699ce397dc714aa0617223eabecc9f965d38fe823b54f85dbb4a1d7c5f7c80c3968bf1f858be2d7fe2d9c0f08292b6b7439f16290712ea0420cde2120d962b7b9e1004d1d8a8877f8c22e3932452884ee5f93f20f2398e5ac9d8a76b1df6bd50388a30c96536f5c7dbc16325d0e1f542f050d2671686053cc4cd818af9d174905c8e79e4bc78a2fceaee6465dae070702cf67ffd7c1a8fcf7bf0b8a43f91cb058a9022def4e8c8551c6b0986b20451c4a328efb8538ec6eb00b8760c3872aecd690268e1639cc30d736baedfcd5af96cfaef46d976628b9902021ce6578286c5177ee39c1f07e70cee152feb01b00225837d9cb0c947e2be2fe54396e206c75b1fdf5ade969a2f2ef746bce19b695766d7ab0c6be54ffecf1367896058c40ec0d5b26f3b77ff6b287cb8bcafad2db676934a94dec17cda564dd1dafc60db8d1482e46eb02a20666858748f054b1722e13561dcbbc1cd5642ba522eee8364b205ce9dc42565b6e096b0ee8e234d101b8fbe3aaec8d3b6a7b7fca31e41fc3ff1a644b3f926e40fbea80e04be7ef69f8a1a529eab03b1508a45bf4df9504a126c410a088d5341e2c85bbfd2173ee0c3d2c9f84e1093e1ff99e65f1d7893c02f2e04e56c5221bb1cfdb55a226be9a58efbc5604c3961a7eda29b5b0492e8c0985ebd5911c81a27b083fcc2ea1ee79fd3c77021b13e72855819193aec6886f1e70844a2e69e133bdbde6f4c9513a2371d0a51a6a97524301d60a594365512a51f36dedad28b393b09ecb3738bbc3aa77bf2de0799751ca1aa8a2f9c9e7758b40978730235c5ae66f824a1b92c92907503bdc15b0acb6aa1b69d05006f48ef3080ae96231531fac89b039c5961903a1546a464253d0def7d2495e616a4201c477796cce2d195017d2cd2507097aed0bd482e1cd0a4205506c9b1540b44f62e56580aa0507dbdf09aa150c48ce46dd9d6acce71131f6c71926a7d25ad6885f5c12ea0cbcd861b0bfeb25f199805462b9897937ae31032963b2c0f6402f30475bde915b74788805fbd87227336a880f150a1bb14ace30cdb146ee9840a33803f2fec8eda83888c9b07d42cfe30bca22ba873f49b457268fda13d570d4c31d760930288718defa5b2594371987541d077ba05f43b357dfbbcf0ae3eba7ca6c452963cb43006e2a20a26fa3f0e7e3684daa15a1546dc443bc6b4114ee0d386f49b6be1744f0ef02178fdecbf8a666ddb87ac5237ca9991ce6ee418f6e77575aec4c9d9ea35110a33a57c57095416eb5a1c191964d377733e0e1607851a69bfd4850c8647e3b266eb2ee5221f76961ddded441c41388405e5fd8f4ed6b0bfb229fb1f07638053f791321401a0145a2a405edeb1df06f21e7d6580f52d0cbcedb76ba438970ee105edbd01e50b93c00edb4a76f82e53a13c388dbaedbafd3acfd3137a33e087d6436c711ebf9873a99d35816e99ef440e7ddd858ee2212b170530c8bc95efe13b5cb0e5099ad3c9a723e4b23ea4fef99132b13fb543bc9888156329e138fec1495b64b31e9f4b291d4aa37549abdaa8d85d834cb096c36b710eb273b1fc03b7300604ac5256de17757d1444e2b6f643120a9d55c3405edf69a564d0e25b1673d30df81b9e92b4101874cb4933062cd6f932c56f415ab90e5ce42b4617b57c7872876835db5050264d6644814dece0209a97f2925b75096529ac3b5da14e68d0b5d00f9208b8a878c9d73af47ff6f838a7f0964ee7507a7cf2f40accb5bcef1e73fe78e0b8b685b821236cb90a04ca12c5af5723b019c39b034fd51fbce3d86edcab3ef1524f86eb809b9bcf8d7d274322a574689848c45a7c821a2e6aea0aa542ebd4d4fc51231233d9fd9a7227f77aaca0060969f92c2e50359688b77aad58f3b5176fb6553444f2a5ac7c7f93e3f05d5dc1917d50d5f3d345f0106aafc37fca960ca89ac7d8ca763be393074804c122b4331345ef36f7d07f59d0faa6da0d37b2aabc159cc9d5d4c813e2fbc9917ca20c788d2a53b1896f66c6010833b8965c4ba4c17398ffd408a8a15483b4a421db086787966da338e968c8878f71d84f07b3e0409b927199b69b3ed4be1f7e4bbd54920abf7ccd48282440f3c2e55f7f675501a8962c9d134db8ce1c6f5ef18d4872d5ad87fa581e4dc000b52719010629c8ed6f3f7816a009bc4dd4803d7ff536cdaa7c04d15a8c55612c0ab351c0848e887553617f06c5f322093b2231d5c6bfd46488755d67f808559bad7c134aec10771147b6157eaec720eea847a7669300600c6d365716005b42cf8c2db20e85aa480c00e34db5dcb384f33e52981b172cdd86b9fb20987abecfacc85fc55a41841cb80fb93fac00852a9ed0b369f0b23af3083c1cc16e3542767d3a8f8f8def72bde4d426f68d86096dfd2a8b81327b565531d25bb4f7cdcb4bee8a12177552b4f81710e9f81efa070950444b36259ca7f94b0a6b882ae20c5256bb2b74f220e62e892014742d90f7065bf37b8656db768eed1c5c04e5fe5a809c4b7c07dff18d9e94b842499cf284f36d9de80e32b3b0b977a4911a93051983cfe01bdce8084b04147c828151897e43cf963123c7684910d029d082935d108f6750225b301a1d7909022cf8f25760ca0ec4fa419759181f7b4c06cf06a6476148cb455e66b17055820728b28c115220351b6a9164990313d2b228a9f583a2749f7f9f8e363b3551d191998f994e9c6e8b6548c0da3523cf3ec7c045dcc0daa3f44177b07e069ad1c0c04481013a2ed3befac3707644fe435153d0c8a4ad8f89d1dd8b23dbeff6e05fbce5bee3e1b00125a2abbbdbf80d6b4117a6ddb548e18ce5088864516a908e8d1c053c1d8027423caeb9588473684cea74d94ab153ab360fc1c7abf755b21d8783677d88a9e678970c33233750b425192197384755fd05c263e5261fbef9ba797143d4956a2087921fa7d12cb7c8b834b07ed90b8017256c80621fe7da146a8af9b0ee6473718afd462ef208f7ab93acccd9a1da59922b7161a1f89b3e94e90c266d843a57b9e93b13048fca012ad28930144282cce46becdffeefb3e405e749b873951be115bf395876379c5c5a8651bfe793e0c53e694309c04c1fa4fa52595ae397b0a260a43a921c3f8e7b44ad38f946f739ffb59e0895781cbc627319846bb8aeb538e488107f2a4993d8cc44b2cb4ce29cfbca9ca74d1bb26037cbeec05a59f476325d09b99128f26a0df7978478e020a79f0a5cb3705abba707e7c0ea5bc3b63508cc0504f5de83077e588d409d38b1e5025630cfc90ac6309468c170942728b81acd1f532eec45bc305033313d08895138d68bea941ba3f14be334efd89b990ca5d6256f304bcf9baa246df96bdc5cbabed659a8c25629893bb2c6b641e00de6546cd7783519e368fe651f00ad21ffae078924860bbd7f7aa5210234f51622b75ed63abdbbad2d171b6323a93e3e1a637c57ed9dbb0a10ae8621645f113ecea7ea212c0d92e9cb4c4f1b4d42ede7b21e63e4f92adf9cdeaa0d30415020f401d8e89af1654229920a33bf6d77ac01d41856306cecb36510123fe7d006c856473bc9cd694f335a3040c98a41690d078069628509cda2b3358302735a1f7fee0c3d11dccb3cf62e83904ebf87734f90be80673ffa017c683784587d085050b02748c23f4bd69f23896b707e774fb35d4c63fd84a96ce665dd3ec4fb3a6c03f28c6b2d83152c0890adee588dc899507c23479c7abb14f06f67428528a55393abb385c811ad4cc8ec84938e65152fd83c56598c2ed0b24da536d69e5ef66637fe814401d7132d99a2e8408301cf10af3f277667b6bd3dd822a08d9de3f5ba765d1a6da7c4db4cdccdb4534fc4696fdaddf96e884d738e9d295182e4ea2c1f257de3fe9554b1f175b94bbfee22b3ccf4970e52b7579d6d1738fa549de7d8ff9c9f3088e86aa2d2c9794b72ef9933020f4ea0b54b53997d66a046fa33948d7bbbbad95440926f93717ff42a6ce325931355983c3c7cb6d08a7a4e71ba44cbbbcd95f4c4824dfb4c5e5877ad2292351138da638da1a6403475ca6dca663444cb3882fb0ad74202a657b475b681d3fa1633b71d44dffdd99b1435fcf3b1f76e6b0674857a782dceeba40cce979609c3febe9c90af74f38d7ba3523eb6e4feca5bc97cdc55a1d6b556dd82a0a21574e612589fda3885b494e7f32b12fff94e29b74a385ff5f2026baee1c8d50c70ec0ebbdfb7bdecb3ce54f166fe29994a06882a3b0f055af9350b2bd15d8e7432884395a027bd0228b234749ead6726a98bfbf1a3417b744db57d9064579a55126850f01e99ca34b15ab1c446fd52a8863dc6d52217700fa538644f3c8b0b8e80144883a3630a65b3a40988d160880d45ff5e57cf163163ff6989663b779fc220271da2167f3799e3fcddad8794d3152ea5bb59b194242d2de23e6203381f834e6601c0657a297e31d60f19ca0b1588f7ab26446e6255f2960cfedf28ab72eff3e789f47cb9cdaf79d819fbb4ed9d7ec064d7f19e9ca6c712a21870f18a11bd50057c51c24de7e4f2fcdb62d01e23bbbdd7def0aa769ee9c5de574e5ea1a1831ca5bf653e5995453e06ef0b789ae0bb4756b699d694dfbe5ddd167f3e3b64f3ff2f6bdf8954b0c39676feaadcd423d69992f2b73fd895fedd12948f6974c980fac03ca3d8d4332c7f5c409d1c81078da196598ea6";
+const VALID_KEYS = new Set(VALID_HASH_PACK.match(/.{64}/g));
+const KEY_FORMAT = /^DEBUT-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+const STORE_KEY = "dream_debut_unlocked_v1";
 
 function sha256Hex(ascii) {
   function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
@@ -568,611 +334,1230 @@ function sha256Hex(ascii) {
   return result;
 }
 
-const THEMES = [
-  {
-    id: 'sister', name: '乘风姐姐夜', sub: '玫瑰黑金 · 闪耀舞台', dot: '#ff4d8d',
-    bg1: '#1b0a1c', bg2: '#511437', bg3: '#140814', accent: '#ff5c97', gold: '#ffd782',
-    defaultGroup: '星光乘风团', defaultSeason: '2026 乘风破浪成团夜',
-    defaultSlogan: '顶峰相见 · 每一束光都由你我亲自定义',
-    roles: ['C位担当', '大主唱', '主舞ACE', '全能队长', '门面担当', '舞台黑马', '氛围担当', '高音王牌', '元气忙内'],
-    palettes: [['#ff4d8d','#ffb84d'], ['#d63384','#ff85a2'], ['#9c36b5','#f783ac'], ['#e64980','#ffd43b'], ['#ae3ec9','#ff8787'], ['#f06595','#cc5de8'], ['#ff6b6b','#ffa94d'], ['#c2255c','#ff922b'], ['#845ef7','#ff85c0']]
-  },
-  {
-    id: 'brother', name: '披哥滚烫团', sub: '炽焰暗金 · 摇滚燃炸', dot: '#ff7a2f',
-    bg1: '#141118', bg2: '#471a12', bg3: '#0e0c12', accent: '#ff7a2f', gold: '#ffda79',
-    defaultGroup: '滚烫全能团', defaultSeason: '2026 披荆斩棘总决赛',
-    defaultSlogan: '滚烫人生 · 舞台之上永远热泪盈眶',
-    roles: ['滚烫C位', '灵魂主唱', '舞台炸场', '硬核队长', '说唱先锋', '乐器大牛', '门面担当', '喜剧人', '反差忙内'],
-    palettes: [['#ff6b2b','#ffd43b'], ['#e03131','#ff922b'], ['#d9480f','#fcc419'], ['#c92a2a','#ff6b6b'], ['#e8590c','#ffd8a8'], ['#a61e4d','#ff922b'], ['#f76707','#ffe066'], ['#862e9c','#ff7a2f'], ['#5f3dc4','#ff922b']]
-  },
-  {
-    id: 'detective', name: '高能侦探团', sub: '暗夜深蓝 · 推理学院', dot: '#38bdf8',
-    bg1: '#091326', bg2: '#163561', bg3: '#070e1c', accent: '#38bdf8', gold: '#f6d365',
-    defaultGroup: '高能推理社', defaultSeason: '2026 名侦探高能专场',
-    defaultSlogan: '真相只有一个 · 全员智商在线高能锁凶',
-    roles: ['逻辑C位', '搜证雷达', '脑洞奇才', '控场队长', '密室坦克', '金句梗王', '细节大师', '直觉挂', '团宠老幺'],
-    palettes: [['#0284c7','#38bdf8'], ['#1d4ed8','#60a5fa'], ['#0f766e','#2dd4bf'], ['#4338ca','#818cf8'], ['#0369a1','#f6d365'], ['#2563eb','#a78bfa'], ['#0891b2','#67e8f9'], ['#3730a3','#38bdf8'], ['#0d9488','#5eead4']]
-  },
-  {
-    id: 'galaxy', name: '梦幻星河团', sub: '粉紫打歌 · 自组男女团', dot: '#b17aff',
-    bg1: '#1a1038', bg2: '#4b227a', bg3: '#170d2e', accent: '#d87eff', gold: '#ffe699',
-    defaultGroup: '星河幻想曲', defaultSeason: '2026 梦幻打歌成团夜',
-    defaultSlogan: '奔赴星河 · 今晚舞台灯光只为你点亮',
-    roles: ['闪耀C位', '天籁主唱', '刀群主舞', '全能队长', '神颜门面', 'Rap担当', '综艺梗王', '实力黑马', '团宠忙内'],
-    palettes: [['#a855f7','#f472b6'], ['#ec4899','#a78bfa'], ['#6366f1','#f472b6'], ['#c084fc','#fbbf24'], ['#8b5cf6','#38bdf8'], ['#f43f5e','#c084fc'], ['#7c3aed','#fb7185'], ['#db2777','#818cf8'], ['#9333ea','#f9a8d4']]
-  }
-];
+const $ = id => document.getElementById(id);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const W = 1080, H = 1440, WALL_H = 1920, CLOCK_CLEAR = 620;
+const EDGE = 56;
+const CENTER = "C位";
+const SANS = '"PingFang SC","Microsoft YaHei UI",sans-serif';
+const SERIF = 'Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif';
+const MONO = '"SFMono-Regular",Consolas,"Liberation Mono",monospace';
+const HAND = 'KaiTi,"Kaiti SC","Songti SC",SimSun,serif';
 
-const DEMO_NAMES = ['星落', '初霁', '清弦', '燃焰', '晚风', '南枝', '零度', '云栖', '朝暮'];
-
-const state = {
-  theme: THEMES[0],
-  size: 7,
-  selected: 0,
-  revealing: false,
-  pendingAction: null,
-  members: DEMO_NAMES.map((name, i) => ({
-    name,
-    role: THEMES[0].roles[i] || '全能担当',
-    photo: null,
-  })),
+const THEMES = {
+  magazine: { title: "日杂拍立得", detail: "棉纸 / 手账", tag: "ISSUE 07", texture: "tex_cotton", color: "#e9dbc8", iconColor: "#614d43" },
+  film: { title: "电影胶片", detail: "35mm / 暗房", tag: "ROLL 026", texture: "tex_film", color: "#231d1b", iconColor: "#f2c6a0" },
+  kpop: { title: "镭射小卡", detail: "PVC / 收藏板", tag: "VER.2026", texture: "tex_holo", color: "#e0e1e8", iconColor: "#343a50" },
+  gallery: { title: "首尔画廊", detail: "石膏纸 / 策展", tag: "SEOUL • 2026", texture: "tex_minimal", color: "#eae3d7", iconColor: "#595248" }
 };
+const ACCENTS = [
+  ["焦糖琥珀", "#C87D3B"], ["樱雾玫瑰", "#C95B7A"], ["暮海靛蓝", "#355C8C"],
+  ["雾林冷杉", "#3E7560"], ["暮光鸢尾", "#6D5696"], ["朱砂绯红", "#C43C35"]
+];
+const MEMBERS = [
+  ["星落", "主唱", "chibi_a"], ["初霁", "主舞", "chibi_b"], ["清弦", "队长"], ["燃焰", "说唱"],
+  ["晚风", "门面"], ["南枝", "全能"], ["零度", "主舞"], ["云栖", "门面"], ["朝暮", "忙内"]
+];
+const FORTUNES = [
+  "今天的热爱，会在你抬头时刚好发光。",
+  "下一张小卡，刚好是你想见的那一张。",
+  "你追的那束光，也会照亮你自己的舞台。",
+  "想见的人，会在下一次合唱里相遇。",
+  "忙完今天，愿你留一首歌给自己。",
+  "你喜欢的那一刻，已经替今天盖好了章。",
+  "你与好运之间，只差下一声开场倒数。",
+  "把心愿写进应援色，新的故事就从今天开场。"
+];
+const state = {
+  theme: "magazine", accent: 0, size: 5, selected: 0, lastStageMember: null,
+  members: MEMBERS.map(([name, role, sample]) => ({ name, role, sample, photo: null, revision: 0 })),
+  unlocked: false, pendingExport: null, revealing: false, tearing: false,
+  exporting: false, packRevealed: false, fortune: -1
+};
+try { state.unlocked = localStorage.getItem(STORE_KEY) === "1"; } catch {}
+const materials = window.MERCH_MATERIALS || {};
+const images = new Map();
+const materialNames = [
+  "tex_cotton", "tex_film", "tex_holo", "tex_minimal", "washi_rose", "washi_kraft", "washi_sage",
+  "washi_silver", "stamp_round", "stamp_rect", "charm_clasp", "botanical_sprig", "chibi_a", "chibi_b"
+];
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const STORE_KEY = 'dream_debut_unlocked_v1';
-function isUnlocked() { try { return localStorage.getItem(STORE_KEY) === '1'; } catch (e) { return false; } }
-function setStatus(s) { document.getElementById('statusMsg').textContent = s; }
-
-function refreshUnlockUI() {
-  const ok = isUnlocked();
-  document.getElementById('unlockBadge').style.display = ok ? 'inline-flex' : 'none';
-  document.getElementById('btnPosterTxt').textContent = ok
-    ? '📸 导出无水印 3:4 成团夜超清海报'
-    : '📸 导出 3:4 成团夜海报（免费体验）';
-  document.getElementById('btnExportClean').textContent = ok
-    ? '✓ 已解锁无水印高清版'
-    : '🔓 无水印高清 3:4 海报';
-  const mb = document.getElementById('btnMobPosterTxt');
-  if (mb) mb.textContent = ok ? '📸 存无水印海报' : '📸 存成团海报';
+function icon(name) {
+  return '<svg class="ico" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 }
-
-function getRowsLayout(n) {
-  // 永远让 index 0 (C位) 在顶部视觉 C 位或黄金居中位！
-  if (n === 3) return [[0], [1, 2]];
-  if (n === 5) return [[0], [1, 2, 3, 4]];
-  if (n === 7) return [[0], [1, 2, 3], [4, 5, 6]];
-  return [[0], [1, 2, 3, 4], [5, 6, 7, 8]];
+function button(text, className, listener) {
+  const item = document.createElement("button");
+  item.type = "button";
+  item.className = className;
+  item.textContent = text;
+  item.addEventListener("click", listener);
+  return item;
 }
-
-function applyTheme(t, keepCustomText = false) {
-  const prev = state.theme;
-  state.theme = t;
-  if (!keepCustomText) {
-    const gIn = document.getElementById('inGroupName');
-    const sIn = document.getElementById('inSeason');
-    const slIn = document.getElementById('inSlogan');
-    if (gIn.value === prev.defaultGroup) gIn.value = t.defaultGroup;
-    if (sIn.value === prev.defaultSeason) sIn.value = t.defaultSeason;
-    if (slIn.value === prev.defaultSlogan) slIn.value = t.defaultSlogan;
-    // 更新尚未手动改过的默认担当词
-    state.members.forEach((m, idx) => {
-      if (prev.roles.includes(m.role)) m.role = t.roles[idx] || t.roles[0];
-    });
-  }
-  const sh = document.getElementById('stageShell');
-  sh.style.background = `radial-gradient(circle at 50% 18%, ${t.bg2} 0%, ${t.bg1} 58%, ${t.bg3} 100%)`;
-  document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.id === t.id));
-  renderAll();
+function indexLabel(i) {
+  return String(i + 1).padStart(2, "0");
 }
-
-function setSize(n) {
-  state.size = n;
-  if (state.selected >= n) state.selected = 0;
-  document.querySelectorAll('.size-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.size) === n));
-  renderAll();
+function memberName(member, index) {
+  return member.name.trim() || "成员 " + indexLabel(index);
 }
-
-function selectMember(idx, scrollOnMobile = false) {
-  state.selected = idx;
-  renderMemberTabs();
-  renderEditor();
-  document.querySelectorAll('.member-card').forEach(el => {
-    el.classList.toggle('selected', Number(el.dataset.idx) === idx);
-  });
-  if (scrollOnMobile && window.innerWidth <= 920) {
-    document.getElementById('editorCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
+function memberRole(member, index) {
+  return index === 0 ? CENTER + (member.role.trim() ? " / " + member.role.trim() : "") : member.role.trim() || "成员";
 }
-
-function renderStage() {
-  const t = state.theme;
-  document.getElementById('stGroup').textContent = document.getElementById('inGroupName').value || t.defaultGroup;
-  document.getElementById('stSeason').textContent = document.getElementById('inSeason').value || t.defaultSeason;
-  document.getElementById('stSlogan').textContent = document.getElementById('inSlogan').value || t.defaultSlogan;
-  document.getElementById('stCountBadge').textContent = `${state.size} 人成团`;
-
-  const container = document.getElementById('stageRows');
-  container.innerHTML = '';
-  const rows = getRowsLayout(state.size);
-  rows.forEach(rowIndices => {
-    const rowEl = document.createElement('div');
-    rowEl.className = 'stage-row';
-    rowIndices.forEach(idx => {
-      const m = state.members[idx];
-      const pal = t.palettes[idx % t.palettes.length];
-      const card = document.createElement('div');
-      card.className = 'member-card' + (idx === 0 ? ' is-center' : '') + (idx === state.selected ? ' selected' : '');
-      card.dataset.idx = idx;
-      card.onclick = () => selectMember(idx, true);
-
-      const rankTxt = idx === 0 ? '👑 C位 · NO.1' : `NO.${idx + 1}`;
-      const ch = (m.name || '星').trim().slice(0, 1);
-      const photoInner = m.photo
-        ? `<img src="${m.photo}" alt="${m.name}">`
-        : `<div class="mc-monogram" style="background:linear-gradient(145deg,${pal[0]},${pal[1]});">
-             <span class="mc-mono-ch">${ch}</span>
-             <span class="mc-mono-tip">点我传图</span>
-           </div>`;
-
-      card.innerHTML = `
-        <span class="mc-rank">${rankTxt}</span>
-        <div class="mc-photo">${photoInner}</div>
-        <div class="mc-name">${escapeHtml(m.name || `成员${idx + 1}`)}</div>
-        <span class="mc-role">${escapeHtml(m.role || '全能担当')}</span>
-      `;
-      rowEl.appendChild(card);
-    });
-    container.appendChild(rowEl);
-  });
-}
-
-function renderMemberTabs() {
-  const wrap = document.getElementById('memberTabs');
-  wrap.innerHTML = '';
-  for (let i = 0; i < state.size; i++) {
-    const m = state.members[i];
-    const b = document.createElement('button');
-    b.className = 'm-tab' + (i === state.selected ? ' active' : '') + (i === 0 ? ' is-c' : '');
-    b.textContent = (i === 0 ? '👑 ' : `${i + 1}. `) + (m.name || `成员${i + 1}`);
-    b.onclick = () => selectMember(i, false);
-    wrap.appendChild(b);
-  }
-}
-
-function renderEditor() {
-  const idx = state.selected;
-  const m = state.members[idx];
-  const t = state.theme;
-  const pal = t.palettes[idx % t.palettes.length];
-
-  document.getElementById('edSlotPill').textContent = idx === 0 ? `👑 NO.1 · 当前 C 位` : `★ NO.${idx + 1} · 成员编辑`;
-  document.getElementById('btnMakeCenter').style.display = idx === 0 ? 'none' : 'inline-block';
-  document.getElementById('edName').value = m.name;
-  document.getElementById('edRole').value = m.role;
-
-  const img = document.getElementById('edPreviewImg');
-  const mono = document.getElementById('edPreviewMono');
-  const btnClr = document.getElementById('btnClearPhoto');
-  if (m.photo) {
-    img.src = m.photo; img.style.display = 'block';
-    mono.style.display = 'none'; btnClr.style.display = 'inline-block';
-  } else {
-    img.style.display = 'none'; mono.style.display = 'block';
-    document.getElementById('edMonoChar').textContent = (m.name || '星').slice(0, 1);
-    document.getElementById('btnUploadPhoto').style.background = `linear-gradient(145deg,${pal[0]}55,${pal[1]}44)`;
-    btnClr.style.display = 'none';
-  }
-
-  const rc = document.getElementById('roleChips');
-  rc.innerHTML = '';
-  t.roles.slice(0, 6).forEach(role => {
-    const c = document.createElement('button');
-    c.className = 'role-chip' + (m.role === role ? ' active' : '');
-    c.textContent = role;
-    c.onclick = () => {
-      m.role = role;
-      document.getElementById('edRole').value = role;
-      renderStage(); renderEditor();
-    };
-    rc.appendChild(c);
-  });
-}
-
-function renderAll() {
-  renderStage();
-  renderMemberTabs();
-  renderEditor();
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-}
-
-function handleAvatarUpload(file) {
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      // 自动裁切 3:3.5 肖像卡片比例（偏上构图防止切头；先铺柔和主题渐变底，透明抠图PNG绝不发黑！）
-      const targetW = 360, targetH = 420;
-      const c = document.createElement('canvas');
-      c.width = targetW; c.height = targetH;
-      const ctx = c.getContext('2d');
-      const pal = state.theme.palettes[state.selected % state.theme.palettes.length];
-      const bg = ctx.createLinearGradient(0, 0, targetW, targetH);
-      bg.addColorStop(0, pal[0]); bg.addColorStop(1, pal[1]);
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, targetW, targetH);
-      const sc = Math.max(targetW / img.width, targetH / img.height);
-      const dw = img.width * sc, dh = img.height * sc;
-      const dx = (targetW - dw) / 2;
-      const dy = Math.min(0, (targetH - dh) * 0.18); // 顶部优先保头部！
-      ctx.drawImage(img, dx, dy, dw, dh);
-      state.members[state.selected].photo = c.toDataURL('image/jpeg', 0.92);
-      renderAll();
-      setStatus(`✨ 已为「${state.members[state.selected].name}」换上舞台定妆照！`);
-    };
-    img.src = ev.target.result;
+function snapshot() {
+  return {
+    theme: state.theme,
+    size: state.size,
+    accent: ACCENTS[state.accent][1],
+    name: $("groupName").value.trim() || "梦幻成团",
+    edition: $("edition").value.trim() || "2026 成团纪念",
+    dedication: $("dedication").value.trim(),
+    members: state.members.slice(0, state.size).map(member => ({ ...member })),
+    watermark: !state.unlocked
   };
-  reader.readAsDataURL(file);
 }
 
-// 🎬 成团夜聚光灯逐一揭晓动画（倒序揭晓到最后 C 位压轴炸场！）
-function playRevealAnimation() {
-  if (state.revealing) return;
-  state.revealing = true;
-  const btn = document.getElementById('btnReveal');
-  btn.textContent = '✨ 揭晓中...';
-  const cards = Array.from(document.querySelectorAll('.member-card'));
-  cards.forEach(c => { c.classList.remove('reveal-pop'); c.classList.add('reveal-hidden'); });
-
-  // 倒序揭晓：从最后一名依次亮灯，最后 C 位 NO.1 压轴登场！
-  const order = [];
-  for (let i = state.size - 1; i >= 0; i--) order.push(i);
-  order.forEach((idx, step) => {
-    setTimeout(() => {
-      const card = document.querySelector(`.member-card[data-idx="${idx}"]`);
-      if (card) {
-        card.classList.remove('reveal-hidden');
-        card.classList.add('reveal-pop');
-      }
-      if (step === order.length - 1) {
-        setTimeout(() => {
-          state.revealing = false;
-          btn.textContent = '🎬 揭晓动画';
-          setStatus('🎉 成团夜揭晓完毕！快录屏发小红书或一键存高清海报吧～');
-        }, 500);
-      }
-    }, 220 + step * 340);
+function imageFromURL(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Image load failed"));
+    image.src = src;
   });
 }
+const materialsReady = Promise.all(materialNames.map(async name => {
+  if (!materials[name]) return false;
+  try {
+    images.set(name, await imageFromURL(materials[name]));
+    return true;
+  } catch {
+    return false;
+  }
+}));
 
-// ===================== 导出高清 3:4 成团夜海报 / 9:16 应援壁纸 =====================
-function loadImg(src) {
-  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+function makeCanvas(width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+function ink(ctx, text, x, y, options = {}) {
+  const { size = 24, face = SANS, color = "#302b25", align = "left", weight = 400, spacing = 0, max = Infinity } = options;
+  ctx.save();
+  ctx.font = weight + " " + size + "px " + face;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = spacing + "px";
+  let display = text;
+  if (ctx.measureText(display).width > max) {
+    const letters = (typeof Intl.Segmenter === "function"
+      ? Array.from(new Intl.Segmenter("zh", { granularity: "grapheme" }).segment(display), item => item.segment)
+      : Array.from(display));
+    do { letters.pop(); display = letters.join("") + "…"; }
+    while (letters.length && ctx.measureText(display).width > max);
+  }
+  ctx.fillText(display, x, y);
+  ctx.restore();
+}
+function rule(ctx, x, y, x2, y2, color, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+function border(ctx, x, y, w, h, color, width = 1) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.strokeRect(x, y, w, h);
+}
+function rounded(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+function coverCrop(sourceWidth, sourceHeight, width, height, yBias = .18) {
+  const scale = Math.max(width / sourceWidth, height / sourceHeight);
+  const cropWidth = width / scale, cropHeight = height / scale;
+  return [(sourceWidth - cropWidth) * .5, (sourceHeight - cropHeight) * yBias, cropWidth, cropHeight];
+}
+function cover(ctx, image, x, y, w, h, yBias) {
+  const iw = image.naturalWidth || image.width, ih = image.naturalHeight || image.height;
+  ctx.drawImage(image, ...coverCrop(iw, ih, w, h, yBias), x, y, w, h);
+}
+function contain(ctx, image, x, y, w, h) {
+  const iw = image.naturalWidth || image.width, ih = image.naturalHeight || image.height;
+  const scale = Math.min(w / iw, h / ih);
+  const width = iw * scale, height = ih * scale;
+  ctx.drawImage(image, x + (w - width) / 2, y + (h - height) / 2, width, height);
+}
+function paper(ctx, texture, fallback, x, y, w, h) {
+  ctx.fillStyle = fallback;
+  ctx.fillRect(x, y, w, h);
+  const image = images.get(texture);
+  if (image) cover(ctx, image, x, y, w, h, .5);
+}
+function material(ctx, key, x, y, w, h, angle = 0) {
+  const image = images.get(key);
+  if (!image) return;
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate(angle * Math.PI / 180);
+  contain(ctx, image, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+function dot(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function cropCorners(ctx, x, y, w, h, length, color, width = 1) {
+  ctx.beginPath();
+  for (const signY of [1, -1]) {
+    for (const signX of [1, -1]) {
+      const left = signX === 1 ? x : x + w;
+      const top = signY === 1 ? y : y + h;
+      ctx.moveTo(left + signX * length, top);
+      ctx.lineTo(left, top);
+      ctx.lineTo(left, top + signY * length);
+    }
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+function starLine(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - radius);
+  ctx.quadraticCurveTo(x + 3, y - 3, x + radius, y);
+  ctx.quadraticCurveTo(x + 3, y + 3, x, y + radius);
+  ctx.quadraticCurveTo(x - 3, y + 3, x - radius, y);
+  ctx.quadraticCurveTo(x - 3, y - 3, x, y - radius);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+function cardRow(count, y, w, h, gap, midpoint = W / 2) {
+  const start = midpoint - (count * w + (count - 1) * gap) / 2;
+  return Array.from({ length: count }, (_, i) => [ start + i * (w + gap), y, w, h ]);
+}
+const LAYOUTS = {
+  film: {
+    3: [[208, 352, 664, 412], ...cardRow(2, 843, 338, 322, 32)],
+    5: [[210, 345, 660, 388], ...cardRow(2, 771, 304, 224, 26), ...cardRow(2, 1017, 304, 224, 26)],
+    7: [[210, 345, 660, 388], ...cardRow(3, 771, 252, 224, 20), ...cardRow(3, 1017, 252, 224, 20)],
+    9: [[210, 345, 660, 388], ...cardRow(4, 771, 199, 224, 16), ...cardRow(4, 1017, 199, 224, 16)]
+  },
+  kpop: {
+    3: [[360, 384, 360, 617], [103, 542, 227, 404], [750, 542, 227, 404]],
+    5: [[393, 333, 294, 421], [124, 412, 228, 327], [728, 412, 228, 327], ...cardRow(2, 812, 248, 387, 46)],
+    7: [[393, 333, 294, 421], [124, 412, 228, 327], [728, 412, 228, 327], ...cardRow(4, 835, 204, 316, 22)],
+    9: [[403, 333, 274, 382], [147, 385, 218, 317], [715, 385, 218, 317], ...cardRow(3, 757, 188, 222, 27), ...cardRow(3, 1006, 188, 222, 27)]
+  },
+  magazine: {
+    3: [[342, 350, 396, 494], ...cardRow(2, 892, 270, 319, 54)],
+    5: [[334, 348, 412, 480], ...cardRow(4, 898, 202, 280, 24)],
+    7: [[361, 330, 358, 407], ...cardRow(3, 780, 230, 205, 36), ...cardRow(3, 1030, 230, 205, 36)],
+    9: [[371, 330, 338, 388], ...cardRow(4, 763, 194, 218, 22), ...cardRow(4, 1019, 194, 218, 22)]
+  },
+  gallery: {
+    3: [[300, 365, 480, 426], ...cardRow(2, 912, 245, 254, 50)],
+    5: [[300, 365, 480, 426], ...cardRow(4, 926, 176, 229, 33)],
+    7: [[306, 365, 468, 424], ...cardRow(3, 826, 192, 182, 51), ...cardRow(3, 1054, 192, 182, 51)],
+    9: [[310, 365, 460, 424], ...cardRow(4, 825, 171, 184, 35), ...cardRow(4, 1053, 171, 184, 35)]
+  }
+};
+function layout(data) {
+  const angles = [-2.2, 1.6, -1.4, 1.1, -1.1, 1.4, -1.3, .8, -1.6];
+  return LAYOUTS[data.theme][data.size].map(([x, y, w, h], index) => ({
+    x, y, w, h, index, angle: data.theme === "magazine" ? angles[index] : 0
+  }));
 }
 
-async function exportStagePoster(kind, requireClean) {
-  // kind: 'poster' (1080x1440) | 'wallpaper' (1080x1920)
-  const t = state.theme;
-  const groupName = document.getElementById('inGroupName').value || t.defaultGroup;
-  const season = document.getElementById('inSeason').value || t.defaultSeason;
-  const slogan = document.getElementById('inSlogan').value || t.defaultSlogan;
-  const W = 1080, H = kind === 'wallpaper' ? 1920 : 1440;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
 
-  // 1. 舞台径向剧场背景
-  const rg = ctx.createRadialGradient(W / 2, H * 0.24, 60, W / 2, H * 0.45, H * 0.85);
-  rg.addColorStop(0, t.bg2);
-  rg.addColorStop(0.58, t.bg1);
-  rg.addColorStop(1, t.bg3);
-  ctx.fillStyle = rg;
+function filmPrint(ctx, data) {
+  const warm = "#f1a76d", ivory = "#fff0da", muted = "#dfc4ac";
+  ctx.fillStyle = "#170e0d38";
   ctx.fillRect(0, 0, W, H);
-
-  // 2. 舞台双侧聚光灯柱 + 星光粒子
-  ctx.save();
-  for (const [x0, x1, x2] of [[80, 380, 620], [W - 80, W - 380, W - 620]]) {
-    const bg = ctx.createLinearGradient(x0, 0, x1, H * 0.8);
-    bg.addColorStop(0, 'rgba(255,215,130,0.20)');
-    bg.addColorStop(1, 'rgba(255,215,130,0)');
-    ctx.fillStyle = bg;
-    ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x1, H * 0.82); ctx.lineTo(x2, H * 0.82); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#181211bd";
+  ctx.fillRect(27, 33, 67, 1359);
+  ctx.fillRect(986, 33, 67, 1359);
+  for (let y = 58, i = 0; y < 1380; y += 55, i++) {
+    for (const x of [45, 1003]) {
+      rounded(ctx, x, y, 32, 16, 4);
+      ctx.fillStyle = "#ddd1b8";
+      ctx.fill();
+      border(ctx, x + 2, y + 2, 28, 12, "#73605170");
+    }
+    if (i % 4 === 0) {
+      ink(ctx, indexLabel(i / 4) + "A", 61, y + 31, { face: MONO, color: warm, align: "center", size: 12 });
+      ink(ctx, "400", 1019, y + 31, { face: MONO, color: warm, align: "center", size: 12 });
+    }
   }
-  ctx.fillStyle = 'rgba(255,236,179,0.52)';
-  for (let i = 0; i < 36; i++) {
-    const sx = (i * 193 + 67) % W, sy = (i * 263 + 91) % (H * 0.32);
-    ctx.beginPath(); ctx.arc(sx, sy, 2 + (i % 3) * 1.5, 0, Math.PI * 2); ctx.fill();
+  rule(ctx, 94, 39, 94, 1391, "#af74464a");
+  rule(ctx, 986, 39, 986, 1391, "#af74464a");
+  ink(ctx, "KODAK 400TX · 35MM", 124, 89, { color: warm, face: MONO, size: 23, spacing: 2 });
+  ink(ctx, "ROLL 026 / 2026", 956, 89, { color: warm, face: MONO, size: 23, spacing: 2, align: "right" });
+  rule(ctx, 124, 116, 956, 116, "#d896634f");
+  ink(ctx, data.name, 540, 205, { color: ivory, face: SERIF, size: 81, spacing: 12, align: "center", max: 791 });
+  ink(ctx, data.edition, 540, 269, { color: muted, size: 25, spacing: 5, align: "center", max: 775 });
+  rule(ctx, 415, 300, 665, 300, data.accent, 3);
+  rule(ctx, 135, 1270, 945, 1270, "#dcac7960");
+  ink(ctx, "STARRING", 540, 1298, { color: warm, face: MONO, size: 20, spacing: 5, align: "center" });
+  ink(ctx, data.members.map(memberName).join("  ·  "), 540, 1340, { color: ivory, face: SERIF, size: 24, align: "center", spacing: 2, max: 806 });
+  ink(ctx, "CURATED DEBUT 2026" + (data.dedication ? "  /  " + data.dedication : ""), 540, 1376, { color: muted, face: MONO, size: 18, align: "center", max: 820 });
+}
+function barcode(ctx, x, y, color) {
+  const bars = [2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2, 3];
+  let cursor = x;
+  ctx.fillStyle = color;
+  for (const bar of bars) {
+    ctx.fillRect(cursor, y, bar * 1.55, 39);
+    cursor += bar * 1.55 + 2.75;
+  }
+}
+function kpopPrint(ctx, data) {
+  const inkBlue = "#293244", grid = "#41506b35";
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(63, 64, 954, 1310);
+  ctx.clip();
+  ctx.fillStyle = "#eff1f539";
+  ctx.fillRect(63, 64, 954, 1310);
+  for (let x = 67; x < 1020; x += 47) rule(ctx, x, 76, x, 1370, grid);
+  for (let y = 76; y < 1370; y += 47) rule(ctx, 65, y, 1015, y, grid);
+  ctx.restore();
+  border(ctx, 55, 53, 970, 1334, "#fafcff", 2);
+  border(ctx, 67, 66, 946, 1309, "#49577095");
+  for (const x of [67, 1013]) {
+    for (const y of [66, 1375]) {
+      dot(ctx, x + 1, y + 2, 13, "#4c577251");
+      dot(ctx, x, y, 12, "#b5bccd");
+      dot(ctx, x - 2, y - 2, 8, "#eff3f8");
+      rule(ctx, x - 5, y, x + 4, y, "#646f87", 1.4);
+    }
+  }
+  ink(ctx, "VER.2026 / SEC A-01", 100, 101, { color: inkBlue, face: MONO, size: 23, spacing: 2 });
+  ink(ctx, "FIRST PRESS ONLY", 979, 101, { color: inkBlue, face: MONO, size: 22, spacing: 2, align: "right" });
+  rule(ctx, 100, 134, 980, 134, inkBlue, 1.5);
+  ink(ctx, data.name, 100, 209, { color: inkBlue, face: SANS, weight: 600, size: 76, spacing: 3, max: 865 });
+  ink(ctx, data.edition, 103, 274, { color: inkBlue, face: MONO, size: 26, spacing: 2, max: 815 });
+  rule(ctx, 103, 300, 674, 300, data.accent, 3);
+  const sectionPositions = [[95, 360, "A1"], [976, 360, "B2"], [95, 802, "C3"], [976, 1085, "D4"]];
+  for (const [x, y, label] of sectionPositions) {
+    ink(ctx, label, x, y, { color: "#404d66", face: MONO, size: 14, spacing: 2, align: x > 500 ? "right" : "left" });
+  }
+  rule(ctx, 103, 1271, 977, 1271, inkBlue, 1.5);
+  ink(ctx, "COLLECTOR BOARD / " + String(data.size).padStart(2, "0") + " PCS", 104, 1312, { color: inkBlue, face: MONO, size: 22, spacing: 2 });
+  ink(ctx, data.dedication || data.edition, 104, 1345, { color: inkBlue, size: 23, max: 615 });
+  barcode(ctx, 800, 1293, inkBlue);
+  ink(ctx, "08 2607 000" + data.size, 802, 1349, { color: inkBlue, face: MONO, size: 18, spacing: 2 });
+}
+function magazinePrint(ctx, data) {
+  const dark = "#372c23", pale = "#645345";
+  material(ctx, "botanical_sprig", 831, 63, 192, 274, -14);
+  rule(ctx, 76, 62, 1005, 62, "#836955", 1.5);
+  ink(ctx, "ISSUE 07 / SPECIAL EDITION", 76, 104, { color: pale, face: MONO, size: 23, spacing: 2.2 });
+  ink(ctx, "DEBUT WORKS", 76, 142, { color: pale, face: SERIF, size: 23, spacing: 5 });
+  ink(ctx, data.name, 71, 222, { color: dark, face: SERIF, size: 80, spacing: 6, max: 744 });
+  rule(ctx, 76, 270, 801, 270, "#87715e", 1);
+  rule(ctx, 76, 270, 229, 270, data.accent, 4);
+  ink(ctx, data.edition, 78, 302, { color: pale, size: 24, spacing: 3, max: 730 });
+  ink(ctx, "PHOTO NOTES", 79, 432, { color: "#735b49", face: MONO, size: 15, spacing: 2 });
+  rule(ctx, 79, 454, 157, 454, "#7c675d9e");
+  ink(ctx, "PRINTED ON COTTON", 79, 476, { color: "#735b49", face: MONO, size: 12, spacing: 1 });
+  rule(ctx, 76, 1272, 1005, 1272, "#8a7560", 1);
+  ink(ctx, data.dedication || data.edition, 76, 1321, { color: dark, face: SERIF, size: 29, spacing: 1, max: 713 });
+  ink(ctx, "DEBUT PHOTO BOOK / 2026", 77, 1365, { color: pale, face: MONO, size: 19, spacing: 2 });
+  const previousAlpha = ctx.globalAlpha;
+  ctx.globalAlpha = .7;
+  material(ctx, "stamp_rect", 833, 1283, 166, 100, -7);
+  ctx.globalAlpha = previousAlpha;
+  ink(ctx, "成团留档", 916, 1337, { color: "#ad4736", align: "center", face: SERIF, size: 23, weight: 600 });
+}
+function galleryPrint(ctx, data) {
+  const dark = "#37332d", neutral = "#625b50";
+  ink(ctx, "SEOUL EXHIBITION ROOM", 98, 96, { color: neutral, face: MONO, size: 20, spacing: 2.7 });
+  ink(ctx, "DEBUT COLLECTION / 2026", 981, 96, { color: neutral, face: MONO, size: 18, spacing: 2, align: "right" });
+  ink(ctx, data.name, 93, 191, { color: dark, face: SERIF, size: 74, spacing: 5, max: 882 });
+  ink(ctx, data.edition, 99, 250, { color: neutral, size: 23, spacing: 3, max: 864 });
+  rule(ctx, 98, 294, 982, 294, "#7b7468", 1);
+  ink(ctx, "展列 / THE LINEUP", 98, 324, { color: neutral, face: MONO, size: 16, spacing: 1.5 });
+  rule(ctx, 98, 1274, 982, 1274, "#7b7468", 1);
+  ink(ctx, data.dedication || data.edition, 98, 1324, { color: dark, face: SERIF, size: 26, max: 746 });
+  ink(ctx, "馆藏 / " + String(data.size).padStart(2, "0"), 981, 1324, { color: neutral, face: MONO, size: 20, align: "right" });
+}
+const PRINTS = { film: filmPrint, kpop: kpopPrint, magazine: magazinePrint, gallery: galleryPrint };
+function stageBase(ctx, data, height = H) {
+  const theme = THEMES[data.theme];
+  paper(ctx, theme.texture, theme.color, 0, 0, W, height);
+}
+function stageFurniture(ctx, data) {
+  PRINTS[data.theme](ctx, data);
+  if (data.watermark) {
+    ink(ctx, "DEBUT WORKS / 免费试印", 540, 1410, {
+      align: "center", face: MONO, size: 14, spacing: 1.8,
+      color: data.theme === "film" ? "#f4d9bf" : "#675b50"
+    });
+  }
+}
+
+function pictureFrame(card, theme) {
+  const { w, h } = card;
+  if (theme === "film") return { x: 10, y: 33, w: w - 20, h: h - 82 };
+  if (theme === "magazine") return { x: 13, y: 13, w: w - 26, h: h - 68 };
+  if (theme === "kpop") return { x: 15, y: 23, w: w - 30, h: h - 79 };
+  return { x: 10, y: 10, w: w - 20, h: h - 55 };
+}
+function matColor(theme) {
+  return { film: "#302b2b", kpop: "#e4e8f1", magazine: "#e7d9c5", gallery: "#eae3da" }[theme];
+}
+function drawPlaceholder(ctx, card, theme, box) {
+  const { x, y, w, h } = box;
+  const cx = x + w / 2, cy = y + h / 2, id = indexLabel(card.index);
+  if (theme === "film") {
+    cropCorners(ctx, x + 9, y + 9, w - 18, h - 18, 13, "#b997865e");
+    rule(ctx, cx - 12, cy - 10, cx + 12, cy - 10, "#e4bd9e");
+    rule(ctx, cx, cy - 22, cx, cy + 2, "#e4bd9e");
+    ink(ctx, "EXP " + id + "A", cx, cy + 23, { face: MONO, color: "#ebc9af", align: "center", size: 17, spacing: 2 });
+    ink(ctx, "TAP TO LOAD", cx, cy + 45, { face: MONO, color: "#d2aca1", align: "center", size: 11, spacing: 1 });
+    return;
+  }
+  if (theme === "kpop") {
+    ctx.save();
+    ctx.globalAlpha = .42;
+    const holo = images.get("tex_holo");
+    if (holo) cover(ctx, holo, x, y, w, h, .5);
+    ctx.restore();
+    border(ctx, x + 8, y + 8, w - 16, h - 16, "#ffffffbd");
+    starLine(ctx, cx, cy - 11, 19, "#5f6a87");
+    ink(ctx, "PHOTOCARD #" + id, cx, cy + 28, { face: MONO, color: "#4a546e", align: "center", size: 14, spacing: 1, max: w - 18 });
+    return;
+  }
+  if (theme === "magazine") {
+    cropCorners(ctx, x + 9, y + 9, w - 18, h - 18, 16, "#957f69", 1.3);
+    border(ctx, x + 15, y + 15, w - 30, h - 30, "#ab947868");
+    for (let tick = -3; tick <= 3; tick++) rule(ctx, cx + tick * 10, cy - 10, cx + tick * 10, cy - (tick === 0 ? 23 : 16), "#816750");
+    ink(ctx, "NO." + id, cx, cy + 19, { face: SERIF, color: "#6e5949", align: "center", size: 28, spacing: 2 });
+    return;
+  }
+  border(ctx, x + 5, y + 5, w - 10, h - 10, "#837969a1");
+  ink(ctx, id, cx, cy, { face: SERIF, color: "#766e62", align: "center", size: Math.min(w * .31, 73) });
+}
+function imageLayer(ctx, data, card, box) {
+  const { x, y, w, h } = box;
+  const member = data.members[card.index];
+  const sample = images.get(member.sample);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.fillStyle = matColor(data.theme);
+  ctx.fillRect(x, y, w, h);
+  if (member.photo) {
+    const yBias = (w / h > 1.2) ? .05 : .14;
+    cover(ctx, member.photo, x, y, w, h, yBias);
+  } else if (sample) {
+    const inset = Math.min(w, h) * .075;
+    contain(ctx, sample, x + inset, y + inset, w - inset * 2, h - inset * 2);
+  } else {
+    drawPlaceholder(ctx, card, data.theme, box);
   }
   ctx.restore();
-
-  // 3. 顶部大标题区（9:16 锁屏自动留出手机时间安全区并整体黄金居中）
-  const headY = kind === 'wallpaper' ? (state.size <= 5 ? 430 : 370) : 76;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-
-  // 赛季小标胶囊
-  ctx.fillStyle = 'rgba(255,255,255,0.14)';
-  ctx.strokeStyle = 'rgba(255,215,130,0.45)';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(W / 2 - 230, headY, 460, 48, 24); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = t.gold;
-  ctx.font = '800 24px "Microsoft YaHei", sans-serif';
-  ctx.fillText(season, W / 2, headY + 25, 430);
-
-  // 团名大字（金辉渐变）
-  const tg = ctx.createLinearGradient(W / 2 - 240, headY + 75, W / 2 + 240, headY + 135);
-  tg.addColorStop(0, '#ffffff');
-  tg.addColorStop(0.5, t.gold);
-  tg.addColorStop(1, '#ffffff');
-  ctx.fillStyle = tg;
-  ctx.font = '900 72px "Microsoft YaHei", sans-serif';
-  ctx.fillText(groupName, W / 2, headY + 114, W - 120);
-
-  // 口号
-  ctx.fillStyle = 'rgba(255,255,255,0.84)';
-  ctx.font = '700 26px "Microsoft YaHei", sans-serif';
-  ctx.fillText(slogan, W / 2, headY + 174, W - 140);
-
-  // 4. 预加载成员照片
-  const loadedImgs = await Promise.all(
-    state.members.slice(0, state.size).map(m => m.photo ? loadImg(m.photo) : Promise.resolve(null))
-  );
-
-  // 5. 计算舞台多排卡片位置（按人数自动黄金居中排版）
-  const rows = getRowsLayout(state.size);
-  const stageTop = headY + 232;
-  const stageBottom = H - (kind === 'wallpaper' ? 180 : 120);
-  const availH = stageBottom - stageTop;
-
-  async function drawCard(idx, cx, cy, cw, ch, isCenter) {
-    const m = state.members[idx];
-    const pal = t.palettes[idx % t.palettes.length];
-    const x = cx - cw / 2, y = cy;
-
-    // 卡片底板
-    ctx.save();
-    if (isCenter) {
-      const cg = ctx.createLinearGradient(x, y, x, y + ch);
-      cg.addColorStop(0, 'rgba(255,215,130,0.32)');
-      cg.addColorStop(1, 'rgba(255,77,141,0.18)');
-      ctx.fillStyle = cg;
-      ctx.strokeStyle = t.gold;
-      ctx.lineWidth = 4;
-    } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.11)';
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-      ctx.lineWidth = 2.5;
-    }
-    ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 26); ctx.fill(); ctx.stroke();
-
-    // 肖像框区域
-    const pad = isCenter ? 16 : 12;
-    const photoX = x + pad, photoY = y + pad + 10;
-    const photoW = cw - pad * 2;
-    const photoH = ch - (isCenter ? 126 : 104);
-
-    ctx.save();
-    ctx.beginPath(); ctx.roundRect(photoX, photoY, photoW, photoH, 18); ctx.clip();
-    const img = loadedImgs[idx];
-    if (img) {
-      const sc = Math.max(photoW / img.width, photoH / img.height);
-      const dw = img.width * sc, dh = img.height * sc;
-      ctx.drawImage(img, photoX + (photoW - dw) / 2, photoY + Math.min(0, (photoH - dh) * 0.16), dw, dh);
-    } else {
-      const mg = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
-      mg.addColorStop(0, pal[0]); mg.addColorStop(1, pal[1]);
-      ctx.fillStyle = mg; ctx.fillRect(photoX, photoY, photoW, photoH);
-      // 星光微纹
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.beginPath(); ctx.arc(photoX + photoW * 0.8, photoY + photoH * 0.22, photoW * 0.38, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${Math.round(photoW * 0.44)}px "Microsoft YaHei", sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText((m.name || '星').slice(0, 1), photoX + photoW / 2, photoY + photoH / 2);
-    }
-    ctx.restore();
-
-    // 顶部排位徽章
-    const badgeW = isCenter ? 168 : 96, badgeH = isCenter ? 36 : 28;
-    ctx.fillStyle = isCenter ? t.gold : '#1a1329';
-    ctx.strokeStyle = isCenter ? '#ffffff' : 'rgba(255,255,255,0.42)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(cx - badgeW / 2, y - badgeH / 2 + 2, badgeW, badgeH, badgeH / 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = isCenter ? '#231305' : '#ffffff';
-    ctx.font = `900 ${isCenter ? 20 : 16}px "Microsoft YaHei", sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(isCenter ? '👑 C位 · NO.1' : `NO.${idx + 1}`, cx, y + 2);
-
-    // 成员名字
-    const nameY = photoY + photoH + (isCenter ? 34 : 28);
-    ctx.fillStyle = isCenter ? '#fff6cf' : '#ffffff';
-    ctx.font = `900 ${isCenter ? 32 : 26}px "Microsoft YaHei", sans-serif`;
-    ctx.fillText(m.name || `成员${idx + 1}`, cx, nameY, cw - 24);
-
-    // 担当胶囊
-    const pillW = Math.min(cw - 24, isCenter ? 180 : 150), pillH = isCenter ? 32 : 28;
-    const pillY = nameY + (isCenter ? 36 : 30);
-    ctx.fillStyle = isCenter ? t.accent : 'rgba(255,255,255,0.18)';
-    ctx.beginPath(); ctx.roundRect(cx - pillW / 2, pillY - pillH / 2, pillW, pillH, pillH / 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `800 ${isCenter ? 19 : 16}px "Microsoft YaHei", sans-serif`;
-    ctx.fillText(m.role || '全能担当', cx, pillY, pillW - 14);
-    ctx.restore();
-  }
-
-  // 按总行数动态计算每行卡片尺寸，保证 3/5/7/9 人全部饱满不拥挤不截断
-  if (rows.length === 2) {
-    // 3人或5人团：第1行C位大卡 + 第2行横排（在可用舞台区内垂直黄金居中）
-    const cW = 310, cH = Math.min(445, availH * 0.48);
-    const r2 = rows[1], n2 = r2.length;
-    const gap = n2 <= 2 ? 48 : 22;
-    const cardW = n2 <= 2 ? 290 : Math.floor((W - 110 - gap * (n2 - 1)) / n2);
-    const cardH = Math.min(410, availH - cH - 54);
-    const blockH = cH + 46 + cardH;
-    const baseY = stageTop + Math.max(12, Math.floor((availH - blockH) * 0.42));
-    await drawCard(0, W / 2, baseY, cW, cH, true);
-    const totalW = n2 * cardW + (n2 - 1) * gap;
-    const startX = (W - totalW) / 2 + cardW / 2;
-    const rowY = baseY + cH + 46;
-    for (let i = 0; i < n2; i++) {
-      await drawCard(r2[i], startX + i * (cardW + gap), rowY, cardW, cardH, false);
-    }
-  } else {
-    // 7人或9人团：3层金字塔舞台
-    const rowGap = 30;
-    const cH = Math.min(345, (availH - rowGap * 2) * 0.36);
-    const cW = Math.round(cH * 0.78);
-    await drawCard(0, W / 2, stageTop + 6, cW, cH, true);
-
-    const subH = Math.min(310, (availH - cH - rowGap * 2 - 16) / 2);
-    for (let r = 1; r < rows.length; r++) {
-      const list = rows[r], cnt = list.length;
-      const gap = cnt === 3 ? 28 : 18;
-      const cardW = Math.min(242, Math.floor((W - 104 - gap * (cnt - 1)) / cnt));
-      const totalW = cnt * cardW + (cnt - 1) * gap;
-      const startX = (W - totalW) / 2 + cardW / 2;
-      const ry = stageTop + cH + rowGap + 10 + (r - 1) * (subH + rowGap);
-      for (let i = 0; i < cnt; i++) {
-        await drawCard(list[i], startX + i * (cardW + gap), ry, cardW, subH, false);
-      }
-    }
-  }
-
-  // 底部装饰条（免费体验版带轻水印；已解锁版本 100% 干净无水印！）
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (!isUnlocked() && !requireClean) {
-    ctx.fillStyle = 'rgba(255,255,255,0.68)';
-    ctx.font = '700 23px "Microsoft YaHei", sans-serif';
-    ctx.fillText('★ 梦幻成团排位工坊 · 自由定制你的理想成团夜 ★', W / 2, H - 52);
-  } else {
-    ctx.fillStyle = 'rgba(255,215,130,0.60)';
-    ctx.font = '700 22px "Microsoft YaHei", sans-serif';
-    ctx.fillText(`★ ${groupName} · ${state.size} 人成团纪念 ★`, W / 2, H - 52);
-  }
-
-  const a = document.createElement('a');
-  a.href = c.toDataURL('image/png');
-  const tag = kind === 'wallpaper' ? '9比16应援壁纸' : (isUnlocked() ? '3比4无水印成团海报' : '3比4成团夜海报');
-  a.download = `${groupName.replace(/[\\/:*?"<>|]/g, '_')}_${tag}.png`;
-  a.click();
-  setStatus(kind === 'wallpaper'
-    ? '📱 已保存 9:16 手机应援壁纸，去相册直接设锁屏吧！'
-    : '📸 已保存高清 3:4 成团夜舞台海报，快去小红书晒出你的理想团！');
 }
 
-function requireUnlock(actionFn) {
-  if (isUnlocked()) { actionFn(); return; }
-  state.pendingAction = actionFn;
-  document.getElementById('keyErr').textContent = '';
-  document.getElementById('unlockModal').classList.add('show');
-  setTimeout(() => document.getElementById('keyInput').focus(), 80);
+
+function filmCard(ctx, data, card) {
+  const { w, h, index } = card;
+  const member = data.members[index], c = index === 0;
+  const id = indexLabel(index);
+  ctx.fillStyle = "#191616";
+  ctx.fillRect(0, 0, w, h);
+  border(ctx, 0, 0, w, h, "#90705f", 1.4);
+  const box = pictureFrame(card, data.theme);
+  imageLayer(ctx, data, card, box);
+  border(ctx, box.x, box.y, box.w, box.h, "#e8ab764d");
+  ctx.fillStyle = "#ec9559";
+  ctx.beginPath();
+  ctx.moveTo(11, 12);
+  ctx.lineTo(11, 22);
+  ctx.lineTo(19, 17);
+  ctx.closePath();
+  ctx.fill();
+  ink(ctx, id + "A", 25, 18, { face: MONO, color: "#ffb37e", size: 17, spacing: 2 });
+  ink(ctx, c ? "SELECTED FRAME" : "FRAME / 35MM", w - 12, 18, { face: MONO, color: "#efbd94", align: "right", size: 13, spacing: 1 });
+  ink(ctx, memberName(member, index), 11, h - 29, { face: SERIF, color: "#fff1dc", size: c ? 25 : 20, max: w - 24 });
+  ink(ctx, memberRole(member, index), 11, h - 10, { color: "#e0bca2", size: 13, max: w - 24 });
+  if (c) {
+    ctx.save();
+    ctx.rotate(-.011);
+    cropCorners(ctx, -7, -6, w + 11, h + 13, 35, "#ed7754", 3.5);
+    rule(ctx, w - 5, h - 11, w + 17, h + 15, "#ed7754", 2);
+    ctx.restore();
+    rule(ctx, w - 86, h - 15, w - 16, h - 15, data.accent, 3);
+  }
+}
+function tape(ctx, data, card) {
+  const { w, index } = card;
+  const choices = ["washi_rose", "washi_kraft", "washi_sage"];
+  const key = data.theme === "kpop" ? "washi_silver" : choices[index % choices.length];
+  const width = Math.min(w * .72, 185);
+  material(ctx, key, (w - width) / 2, -width * .10, width, width * .24, index % 2 ? 5 : -4);
+}
+function kpopCard(ctx, data, card) {
+  const { w, h, index } = card;
+  const member = data.members[index], c = index === 0;
+  ctx.save();
+  ctx.shadowColor = "rgba(45,58,86,0.16)";
+  ctx.shadowBlur = 15;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "#e6eaf3";
+  rounded(ctx, 0, 0, w, h, 15);
+  ctx.fill();
+  ctx.restore();
+  rounded(ctx, 1, 1, w - 2, h - 2, 14);
+  ctx.strokeStyle = "#fdfdff";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  rounded(ctx, 6, 6, w - 12, h - 12, 10);
+  ctx.strokeStyle = "#74819d82";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const box = pictureFrame(card, data.theme);
+  imageLayer(ctx, data, card, box);
+  border(ctx, box.x, box.y, box.w, box.h, "#fffdfa", 1.4);
+  ctx.save();
+  ctx.translate(12, 15);
+  ctx.rotate(-.095);
+  ctx.fillStyle = "#b7bfd2";
+  ctx.fillRect(-4, -11, 56, 23);
+  rule(ctx, -2, -9, 49, -9, "#fffdfc", 1.5);
+  ink(ctx, indexLabel(index), 24, 1, { align: "center", face: MONO, size: 16, color: "#26334a", spacing: 2 });
+  ctx.restore();
+  const margin = 16;
+  ink(ctx, memberName(member, index), margin, h - 36, { face: SANS, color: "#25324a", size: c ? 25 : 20, weight: 600, max: w - 32 });
+  ink(ctx, memberRole(member, index), margin, h - 14, { color: "#424d62", size: 14, max: w - 32 });
+  if (c) {
+    tape(ctx, data, card);
+    rule(ctx, w - 62, h - 16, w - 16, h - 16, data.accent, 3);
+  }
+}
+function magazineCard(ctx, data, card) {
+  const { w, h, index } = card;
+  const member = data.members[index], c = index === 0;
+  ctx.save();
+  ctx.shadowColor = "rgba(60,44,30,0.18)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetX = 4;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "#fffdf9";
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+  border(ctx, .5, .5, w - 1, h - 1, "#a0897055");
+  const box = pictureFrame(card, data.theme);
+  imageLayer(ctx, data, card, box);
+  ink(ctx, indexLabel(index), 13, h - 31, { face: MONO, size: 18, color: c ? data.accent : "#746250" });
+  rule(ctx, 43, h - 42, 43, h - 18, "#ab9582", 1);
+  ink(ctx, memberName(member, index), 52, h - 35, { face: SERIF, size: c ? 26 : 21, color: "#382f27", max: w - (c ? 138 : 64) });
+  ink(ctx, memberRole(member, index), 53, h - 15, { size: 14, color: "#685448", max: w - (c ? 138 : 64) });
+  tape(ctx, data, card);
+}
+function magazineStamp(ctx, card) {
+  const size = Math.min(card.w * .32, 126), x = card.w - size - 7, y = card.h - size - 3;
+  ctx.save();
+  ctx.translate(x + size / 2, y + size / 2);
+  ctx.rotate(-.19);
+  ctx.globalAlpha = .94;
+  material(ctx, "stamp_round", -size / 2, -size / 2, size, size);
+  const red = "#a73329";
+  ink(ctx, "成团纪念", 0, -5, { align: "center", face: SERIF, color: red, size: 19, weight: 600 });
+  rule(ctx, -28, 11, 28, 11, red);
+  ink(ctx, "2026", 0, 23, { align: "center", face: MONO, color: red, size: 15, spacing: 2 });
+  ctx.restore();
+}
+function galleryCard(ctx, data, card) {
+  const { w, h, index } = card;
+  const member = data.members[index], c = index === 0;
+  ctx.fillStyle = "#f7f3eb";
+  ctx.fillRect(0, 0, w, h);
+  border(ctx, .5, .5, w - 1, h - 1, "#7b7266", 1);
+  const box = pictureFrame(card, data.theme);
+  imageLayer(ctx, data, card, box);
+  border(ctx, box.x, box.y, box.w, box.h, "#81786d", 1);
+  ink(ctx, indexLabel(index), 10, h - 25, { face: MONO, color: "#5d574e", size: 16 });
+  ink(ctx, memberName(member, index), 39, h - 29, { face: SERIF, color: "#322e29", size: c ? 23 : 18, max: w - 48 });
+  ink(ctx, memberRole(member, index), 39, h - 12, { color: "#62584b", size: 12, max: w - 48 });
+  if (c) rule(ctx, 1, h + 7, w, h + 7, data.accent, 1.5);
+}
+const CARD_PRINTS = { film: filmCard, kpop: kpopCard, magazine: magazineCard, gallery: galleryCard };
+
+function drawStage(canvas, data, wallpaper) {
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stageBase(ctx, data, canvas.height);
+  ctx.save();
+  if (wallpaper) {
+    const scale = (WALL_H - CLOCK_CLEAR) / H;
+    ctx.translate((W - W * scale) / 2, CLOCK_CLEAR);
+    ctx.scale(scale, scale);
+  }
+  stageFurniture(ctx, data);
+  const print = CARD_PRINTS[data.theme];
+  for (const card of layout(data)) {
+    ctx.save();
+    ctx.translate(card.x + card.w / 2, card.y + card.h / 2);
+    ctx.rotate(card.angle * Math.PI / 180);
+    ctx.translate(-card.w / 2, -card.h / 2);
+    print(ctx, data, card);
+    if (data.theme === "magazine" && card.index === 0) magazineStamp(ctx, card);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
-function init() {
-  // 渲染 4 套综艺皮肤按钮
-  const tg = document.getElementById('themeGrid');
-  THEMES.forEach(t => {
-    const b = document.createElement('button');
-    b.className = 'theme-btn'; b.dataset.id = t.id;
-    b.innerHTML = `<div class="tb-top"><span class="tb-dot" style="background:${t.dot}"></span>${t.name}</div><div class="tb-sub">${t.sub}</div>`;
-    b.onclick = () => applyTheme(t);
-    tg.appendChild(b);
-  });
-
-  // 渲染人数切换按钮
-  const sr = document.getElementById('sizeRow');
-  [3, 5, 7, 9].forEach(n => {
-    const b = document.createElement('button');
-    b.className = 'size-btn' + (n === state.size ? ' active' : '');
-    b.dataset.size = n;
-    b.textContent = `${n} 人团`;
-    b.onclick = () => setSize(n);
-    sr.appendChild(b);
-  });
-
-  // 标题/口号实时同步
-  ['inGroupName', 'inSeason', 'inSlogan'].forEach(id => {
-    document.getElementById(id).addEventListener('input', renderStage);
-  });
-
-  // 当前成员编辑器监听
-  document.getElementById('edName').addEventListener('input', e => {
-    state.members[state.selected].name = e.target.value;
-    renderStage(); renderMemberTabs();
-    if (!state.members[state.selected].photo) {
-      document.getElementById('edMonoChar').textContent = (e.target.value || '星').slice(0, 1);
+function cardCanvas(card, paint) {
+  const canvas = makeCanvas(card.w + EDGE * 2, card.h + EDGE * 2);
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.left = -EDGE / card.w * 100 + "%";
+  canvas.style.top = -EDGE / card.h * 100 + "%";
+  canvas.style.width = canvas.width / card.w * 100 + "%";
+  canvas.style.height = canvas.height / card.h * 100 + "%";
+  const ctx = canvas.getContext("2d");
+  ctx.translate(EDGE, EDGE);
+  paint(ctx);
+  return canvas;
+}
+function renderStage() {
+  const data = snapshot();
+  const canvas = $("stageBase");
+  const ctx = canvas.getContext("2d");
+  stageBase(ctx, data);
+  stageFurniture(ctx, data);
+  const print = CARD_PRINTS[data.theme];
+  const fragment = document.createDocumentFragment();
+  for (const card of layout(data)) {
+    const { index, x, y, w, h, angle } = card;
+    const info = memberName(data.members[index], index) + "，" + memberRole(data.members[index], index);
+    const holder = button("", "member", () => selectMember(index, true));
+    holder.dataset.index = index;
+    holder.setAttribute("aria-label", "编辑 " + info);
+    holder.setAttribute("aria-controls", "editor");
+    holder.setAttribute("aria-pressed", String(index === state.selected));
+    holder.style.left = 100 * x / W + "%";
+    holder.style.top = 100 * y / H + "%";
+    holder.style.width = 100 * w / W + "%";
+    holder.style.height = 100 * h / H + "%";
+    holder.append(cardCanvas(card, context => {
+      context.translate(w / 2, h / 2);
+      context.rotate(angle * Math.PI / 180);
+      context.translate(-w / 2, -h / 2);
+      print(context, data, card);
+    }));
+    if (data.theme === "magazine" && index === 0) {
+      const stamp = cardCanvas(card, context => {
+        context.translate(w / 2, h / 2);
+        context.rotate(angle * Math.PI / 180);
+        context.translate(-w / 2, -h / 2);
+        magazineStamp(context, card);
+      });
+      stamp.className = "stage-stamp";
+      holder.append(stamp);
     }
-  });
-  document.getElementById('edRole').addEventListener('input', e => {
-    state.members[state.selected].role = e.target.value;
+    if (data.theme === "film") {
+      const fog = document.createElement("span");
+      fog.className = "reveal-fog";
+      holder.append(fog);
+    }
+    fragment.append(holder);
+  }
+  $("stageCards").replaceChildren(fragment);
+  $("stage").style.setProperty("--accent", data.accent);
+  $("stageEdition").textContent = THEMES[data.theme].tag + " / " + String(data.size).padStart(2, "0") + " 人";
+}
+
+
+let toastTimer, scrollMotion, swingMotion, pendingStageFrame;
+function status(message) {
+  const toast = $("toast");
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  if (!message) return;
+  motion(toast, { opacity: [0, 1], y: [5, 0] }, 170);
+  toastTimer = setTimeout(() => { toast.textContent = ""; }, 3600);
+}
+function motion(target, options, time = 210) {
+  if (!window.anime?.animate) {
+    options.onComplete?.();
+    return null;
+  }
+  return window.anime.animate(target, { duration: motionPreference.matches ? 1 : time, ease: "outCubic", ...options });
+}
+function stagger(time) {
+  return motionPreference.matches ? 0 : window.anime?.stagger(time) ?? 0;
+}
+function queueStage() {
+  if (pendingStageFrame) return;
+  pendingStageFrame = requestAnimationFrame(() => {
+    pendingStageFrame = 0;
     renderStage();
   });
-
-  document.getElementById('btnUploadPhoto').onclick = () => document.getElementById('fileAvatar').click();
-  document.getElementById('fileAvatar').onchange = e => {
-    if (e.target.files[0]) handleAvatarUpload(e.target.files[0]);
-    e.target.value = '';
-  };
-  document.getElementById('btnClearPhoto').onclick = () => {
-    state.members[state.selected].photo = null;
-    renderAll();
-  };
-
-  document.getElementById('btnMakeCenter').onclick = () => {
-    if (state.selected === 0) return;
-    const oldC = state.members[0];
-    const newC = state.members[state.selected];
-    // 若旧C位仍挂着默认“C位”字样，顺手把C位头衔也一起交接给新C位，避免 NO.2 尴尬写着 C位担当
-    if (oldC.role && oldC.role.includes('C位') && newC.role && !newC.role.includes('C位')) {
-      const rTmp = oldC.role; oldC.role = newC.role; newC.role = rTmp;
-    }
-    state.members[0] = newC;
-    state.members[state.selected] = oldC;
-    state.selected = 0;
-    renderAll();
-    setStatus(`👑 「${state.members[0].name}」已空降 C 位！`);
-  };
-  document.getElementById('btnMoveLeft').onclick = () => {
-    if (state.selected <= 0) return;
-    const i = state.selected;
-    [state.members[i - 1], state.members[i]] = [state.members[i], state.members[i - 1]];
-    state.selected = i - 1;
-    renderAll();
-  };
-  document.getElementById('btnMoveRight').onclick = () => {
-    if (state.selected >= state.size - 1) return;
-    const i = state.selected;
-    [state.members[i + 1], state.members[i]] = [state.members[i], state.members[i + 1]];
-    state.selected = i + 1;
-    renderAll();
-  };
-
-  document.getElementById('btnReveal').onclick = playRevealAnimation;
-  document.getElementById('btnMobReveal').onclick = playRevealAnimation;
-  document.getElementById('btnExportPoster').onclick = () => exportStagePoster('poster', false);
-  document.getElementById('btnMobPoster').onclick = () => exportStagePoster('poster', false);
-  document.getElementById('btnExportClean').onclick = () => requireUnlock(() => exportStagePoster('poster', true));
-  document.getElementById('btnExportWall').onclick = () => requireUnlock(() => exportStagePoster('wallpaper', true));
-  document.getElementById('btnMobWall').onclick = () => requireUnlock(() => exportStagePoster('wallpaper', true));
-
-  document.getElementById('btnModalCancel').onclick = () => document.getElementById('unlockModal').classList.remove('show');
-  document.getElementById('btnModalOk').onclick = () => {
-    const norm = (document.getElementById('keyInput').value || '').trim().toUpperCase().replace(/\s+/g, '');
-    const h = norm ? sha256Hex(KEY_SALT + norm).slice(0, 12) : '';
-    if (VALID_SET.has(h)) {
-      try { localStorage.setItem(STORE_KEY, '1'); } catch (e) {}
-      document.getElementById('unlockModal').classList.remove('show');
-      refreshUnlockUI();
-      if (state.pendingAction) state.pendingAction();
-    } else {
-      document.getElementById('keyErr').textContent = '兑换码不正确哦，请检查是否有空格或输错字母～';
-    }
-  };
-  document.getElementById('keyInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btnModalOk').click(); });
-
-  applyTheme(THEMES[0], true);
-  refreshUnlockUI();
 }
-init();
+function sanitize(input) {
+  const clean = input.value
+    .replace(/([#*0-9])\uFE0F?\u20E3/gu, "$1")
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0E\uFE0F\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}]/gu, "");
+  if (input.value !== clean) input.value = clean;
+  return clean;
+}
+function updateChoices() {
+  for (const item of all("#themeChoices button")) item.setAttribute("aria-pressed", String(item.dataset.theme === state.theme));
+  for (const item of all("#palette button")) item.setAttribute("aria-pressed", String(Number(item.dataset.accent) === state.accent));
+  for (const item of all("#sizes button")) item.setAttribute("aria-pressed", String(Number(item.dataset.size) === state.size));
+  $("accentName").textContent = ACCENTS[state.accent][0];
+}
+function refreshEditor() {
+  const { selected, size, members } = state;
+  const member = members[selected];
+  $("memberName").value = member.name;
+  $("memberRole").value = member.role;
+  $("editorPosition").textContent = selected === 0 ? "01 / C 位" : indexLabel(selected) + " / " + size;
+  $("makeCenter").disabled = selected === 0;
+  $("moveLeft").disabled = selected === 0;
+  $("moveRight").disabled = selected === size - 1;
+  $("removePhoto").hidden = !member.photo && !member.sample;
+  const tabs = $("memberTabs");
+  if (tabs.childElementCount !== size) {
+    tabs.replaceChildren(...Array.from({ length: size }, (_, index) =>
+      button(index === 0 ? "01 C" : indexLabel(index), "chip", () => selectMember(index, false))));
+  }
+  updateSelection();
+}
+function updateSelection() {
+  for (const [index, item] of Array.from($("memberTabs").children).entries()) {
+    item.setAttribute("aria-pressed", String(index === state.selected));
+    item.setAttribute("aria-label", indexLabel(index) + " " + memberName(state.members[index], index));
+  }
+  for (const item of $("stageCards").children) {
+    item.setAttribute("aria-pressed", String(Number(item.dataset.index) === state.selected));
+  }
+}
+function focusEditor() {
+  const editor = $("editor");
+  if (!window.matchMedia("(max-width: 760px)").matches) return;
+  editor.focus({ preventScroll: true });
+  const current = window.scrollY;
+  const destination = Math.min(editor.getBoundingClientRect().top + current - 9,
+    Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
+  scrollMotion?.cancel();
+  if (!window.anime?.animate || motionPreference.matches) {
+    window.scrollTo(0, destination);
+    return;
+  }
+  const position = { y: current };
+  scrollMotion = motion(position, { y: destination, onUpdate: () => window.scrollTo(0, position.y) }, 250);
+}
+function selectMember(index, fromStage) {
+  const member = state.members[index];
+  if (fromStage && index === 0 && state.selected === index && state.lastStageMember === member) {
+    openFortune();
+    return;
+  }
+  state.lastStageMember = fromStage ? member : null;
+  state.selected = index;
+  refreshEditor();
+  if (fromStage) {
+    focusEditor();
+    motion($("editor"), { opacity: [.76, 1] }, 170);
+  }
+}
+function moveMember(to) {
+  const from = state.selected;
+  if (to < 0 || to >= state.size || to === from) return;
+  [state.members[from], state.members[to]] = [state.members[to], state.members[from]];
+  state.selected = to;
+  state.lastStageMember = null;
+  renderStage();
+  refreshEditor();
+  const target = $("stageCards").children[to];
+  motion(target, { scale: [.96, 1], ease: "outBack" }, 210);
+}
+async function uploadPortrait(file, member) {
+  if (!file) return;
+  const revision = ++member.revision;
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await imageFromURL(url);
+    const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+    const photo = makeCanvas(Math.max(1, Math.round(image.naturalWidth * scale)), Math.max(1, Math.round(image.naturalHeight * scale)));
+    const ctx = photo.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    const fitWidth = image.naturalWidth * scale, fitHeight = image.naturalHeight * scale;
+    ctx.drawImage(image, (photo.width - fitWidth) / 2, (photo.height - fitHeight) / 2, fitWidth, fitHeight);
+    if (revision !== member.revision) return;
+    member.photo = photo;
+    member.sample = null;
+    updateSelection();
+    $("removePhoto").hidden = !state.members[state.selected].photo && !state.members[state.selected].sample;
+    renderStage();
+    status("照片已更新");
+  } catch {
+    if (revision === member.revision) status("这张照片无法读取，请换用 JPG、PNG 或 WebP。");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function canvasBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG export failed")), "image/png");
+  });
+}
+async function downloadCanvas(canvas, filename) {
+  const blob = await canvasBlob(canvas);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function exportName(title, type) {
+  const safe = title.replace(/[\\/:*?"<>|\u0000-\u001F]/g, "_").replace(/[. ]+$/, "");
+  return (safe || "梦幻成团") + "_" + type + ".png";
+}
+async function exportImage(kind) {
+  if (state.exporting) return;
+  if (kind === "wallpaper" && !state.unlocked) {
+    openKeyDialog(kind);
+    return;
+  }
+  const data = snapshot();
+  const wallpaper = kind === "wallpaper";
+  state.exporting = true;
+  for (const item of all("[data-export]")) item.disabled = true;
+  try {
+    await materialsReady;
+    const canvas = makeCanvas(W, wallpaper ? WALL_H : H);
+    drawStage(canvas, data, wallpaper);
+    await downloadCanvas(canvas, exportName(data.name, wallpaper ? "锁屏壁纸" : "成团海报"));
+    status(wallpaper ? "9:16 锁屏壁纸已生成" : "3:4 成团海报已生成");
+  } catch {
+    status("PNG 生成失败，请重试。");
+  } finally {
+    state.exporting = false;
+    for (const item of all("[data-export]")) item.disabled = false;
+  }
+}
+function openDialog(id) {
+  const dialog = $(id);
+  if (dialog.open) return;
+  dialog.showModal();
+  motion(dialog, { y: [8, 0], opacity: [.65, 1] }, 190);
+}
+function openKeyDialog(kind = null) {
+  if (state.unlocked) return;
+  state.pendingExport = kind;
+  $("keyError").textContent = "";
+  $("keyInput").value = "";
+  openDialog("keyDialog");
+  $("keyInput").focus();
+}
+async function hashKey(code) {
+  if (globalThis.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(KEY_SALT + code);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), hex => hex.toString(16).padStart(2, "0")).join("");
+  }
+  return sha256Hex(KEY_SALT + code);
+}
+function unlockLabel() {
+  const unlock = $("unlock");
+  unlock.disabled = state.unlocked;
+  unlock.innerHTML = state.unlocked ? icon("check") + "<span>无水印已解锁</span>" : icon("lock") + "<span>兑换无水印</span>";
+}
+async function redeem(event) {
+  event.preventDefault();
+  const key = $("keyInput").value.toUpperCase().replace(/\s+/g, "");
+  if (!KEY_FORMAT.test(key)) {
+    $("keyError").textContent = "请输入完整的兑换码。";
+    return;
+  }
+  const redeemButton = $("redeem");
+  redeemButton.disabled = true;
+  try {
+    const valid = VALID_KEYS.has(await hashKey(key));
+    if (!$("keyDialog").open || $("keyInput").value.toUpperCase().replace(/\s+/g, "") !== key) return;
+    if (!valid) {
+      $("keyError").textContent = "兑换码有误，请核对后重试。";
+      return;
+    }
+    const pending = state.pendingExport;
+    state.pendingExport = null;
+    state.unlocked = true;
+    try { localStorage.setItem(STORE_KEY, "1"); } catch {}
+    $("keyDialog").close();
+    unlockLabel();
+    renderStage();
+    if (pending) await exportImage(pending);
+    else status("已解锁无水印导出");
+  } catch {
+    $("keyError").textContent = "暂时无法校验兑换码，请再试一次。";
+  } finally {
+    redeemButton.disabled = false;
+  }
+}
+
+
+function settleReveal() { state.revealing = false; }
+function revealCards(theme) {
+  const cards = Array.from($("stageCards").children);
+  if (theme === "kpop") {
+    motion(cards, { opacity: [.12, 1], y: [-31, 0], scale: [.92, 1], delay: stagger(24), ease: "outBack", onComplete: settleReveal }, 240);
+  } else if (theme === "film") {
+    motion($("flash"), { opacity: [.94, 0] }, 180);
+    motion(cards, { opacity: [.37, 1], delay: stagger(27) }, 220);
+    motion(all(".reveal-fog"), { opacity: [.96, 0], delay: stagger(27), onComplete: settleReveal }, 250);
+  } else if (theme === "magazine") {
+    const stamp = $("stageCards").querySelector(".stage-stamp");
+    if (stamp) stamp.style.opacity = "0";
+    motion(cards, {
+      opacity: [.16, 1], y: [-26, 0], scale: [.95, 1], delay: stagger(24), ease: "outBack",
+      onComplete: () => {
+        if (!stamp || !stamp.isConnected) { settleReveal(); return; }
+        if (!window.anime?.animate) stamp.style.opacity = "1";
+        motion(stamp, {
+          opacity: [.18, 1], y: [-27, 0], scale: [1.1, 1], ease: "outBack", onComplete: settleReveal
+        }, 230);
+        motion(cards[0], { scale: [.986, 1], ease: "outBack" }, 180);
+      }
+    }, 225);
+  } else {
+    motion($("curtain"), { opacity: [.88, 0] }, 240);
+    motion(cards, { opacity: [.08, 1], y: [6, 0], delay: stagger(18) }, 215);
+    motion($("curtainRule"), {
+      opacity: [.9, .9], scaleX: [0, 1],
+      onComplete: () => motion($("curtainRule"), { opacity: 0, onComplete: settleReveal }, 160)
+    }, 270);
+  }
+}
+function reveal() {
+  if (state.revealing) return;
+  if (pendingStageFrame) {
+    cancelAnimationFrame(pendingStageFrame);
+    pendingStageFrame = 0;
+    renderStage();
+  }
+  state.revealing = true;
+  if (state.theme === "kpop") {
+    state.packRevealed = false;
+    $("packID").textContent = String(state.size).padStart(2, "0") + " CARDS / SEC A-01";
+    $("packSeal").style.removeProperty("transform");
+    $("packSeal").style.removeProperty("opacity");
+    $("packCursor").style.removeProperty("transform");
+    openDialog("packDialog");
+    return;
+  }
+  revealCards(state.theme);
+}
+
+function tearPack() {
+  if (!$("packDialog").open || state.tearing) return;
+  state.tearing = true;
+  motion($("packSeal"), {
+    x: [0, 170], y: [0, -36], rotate: [0, -15], opacity: [1, 0], ease: "outBack",
+    onComplete: () => {
+      if (!$("packDialog").open) {
+        state.tearing = false;
+        settleReveal();
+        return;
+      }
+      state.packRevealed = true;
+      $("packDialog").close();
+      revealCards("kpop");
+      state.tearing = false;
+    }
+  }, 225);
+}
+function wirePack() {
+  const seal = $("packSeal"), cursor = $("packCursor");
+  let drag = null, skipClick = false, releaseMotion;
+  seal.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || state.tearing) return;
+    releaseMotion?.cancel();
+    drag = { id: event.pointerId, start: event.clientX, moved: false };
+    skipClick = false;
+    seal.setPointerCapture(event.pointerId);
+  });
+  seal.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const delta = event.clientX - drag.start;
+    drag.moved ||= Math.abs(delta) > 6;
+    window.anime?.utils.set(cursor, { x: Math.max(0, Math.min(delta, 67)) });
+  });
+  function release(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    const delta = event.clientX - drag.start;
+    const cancelled = event.type !== "pointerup";
+    skipClick = drag.moved || Math.abs(delta) > 6 || cancelled;
+    drag = null;
+    if (!cancelled && delta >= Math.min(62, seal.clientWidth * .27)) tearPack();
+    else releaseMotion = motion(cursor, { x: 0, ease: "outBack" }, 180);
+  }
+  seal.addEventListener("pointerup", release);
+  seal.addEventListener("pointercancel", release);
+  seal.addEventListener("lostpointercapture", event => { if (drag) release(event); });
+  seal.addEventListener("click", event => {
+    if (skipClick && event.detail !== 0) { skipClick = false; return; }
+    tearPack();
+  });
+  $("packDialog").addEventListener("close", () => {
+    drag = null;
+    skipClick = false;
+    if (!state.tearing && !state.packRevealed) settleReveal();
+  });
+}
+
+function drawCharmPortrait(ctx, member, x, y, size) {
+  ctx.save();
+  rounded(ctx, x, y, size, size, 7);
+  ctx.clip();
+  paper(ctx, "tex_minimal", "#f4ece0", x, y, size, size);
+  if (member.photo) cover(ctx, member.photo, x, y, size, size, .18);
+  else if (images.has(member.sample)) contain(ctx, images.get(member.sample), x + 7, y + 7, size - 14, size - 14);
+  else {
+    border(ctx, x + size * .08, y + size * .08, size * .84, size * .84, "#ab9b89", 1.5);
+    ink(ctx, "01", x + size / 2, y + size / 2, { align: "center", color: "#8b7968", face: SERIF, size: size * .3 });
+  }
+  ctx.restore();
+}
+function turnFortune() {
+  const previous = state.fortune;
+  let next = Math.floor(Math.random() * (FORTUNES.length - (previous >= 0 ? 1 : 0)));
+  if (previous >= 0 && next >= previous) next++;
+  state.fortune = next;
+  $("fortuneStatus").textContent = "";
+  $("slipNumber").textContent = "上上签 / " + indexLabel(next);
+  $("slipMessage").textContent = FORTUNES[next];
+  motion($("slip"), { x: [-20, 0], opacity: [.28, 1], rotate: [-2, 0], ease: "outBack" }, 240);
+}
+function swingCharm() {
+  swingMotion?.cancel();
+  const oscillator = { t: 0 };
+  const rig = $("charmRig");
+  if (motionPreference.matches) { rig.style.transform = ""; return; }
+  swingMotion = motion(oscillator, {
+    t: 1, ease: "linear",
+    onUpdate: () => {
+      const t = oscillator.t;
+      const angle = 13 * Math.exp(-3.15 * t) * Math.sin(t * 3.8 * Math.PI);
+      rig.style.transform = "rotate(" + angle + "deg)";
+    },
+    onComplete: () => { rig.style.transform = ""; }
+  }, 280);
+}
+function openFortune() {
+  const member = state.members[0];
+  const thumb = makeCanvas(260, 260);
+  drawCharmPortrait(thumb.getContext("2d"), member, 0, 0, thumb.width);
+  $("charmPortrait").src = thumb.toDataURL();
+  $("charmName").textContent = memberName(member, 0);
+  openDialog("fortuneDialog");
+  turnFortune();
+  swingCharm();
+}
+function saveFortuneArtwork(data, sign) {
+  const canvas = makeCanvas(W, H), ctx = canvas.getContext("2d");
+  const member = data.members[0];
+  paper(ctx, "tex_cotton", "#e9dbc8", 0, 0, W, H);
+  rule(ctx, 91, 103, 989, 103, "#8b7059", 1.5);
+  ink(ctx, "DEBUT WORKS / SOUVENIR PRINT", 91, 147, { face: MONO, size: 23, spacing: 2.8, color: "#6b5545" });
+  ink(ctx, "挂件与上上签", 86, 256, { face: HAND, size: 79, color: "#413025", max: 874 });
+  ink(ctx, data.name, 92, 330, { face: SERIF, size: 33, color: "#615040", spacing: 4, max: 882 });
+  const acrylic = { x: 117, y: 693, w: 330, h: 405 };
+  ctx.save();
+  ctx.shadowColor = "#4b3c3150";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetX = 7;
+  ctx.shadowOffsetY = 12;
+  rounded(ctx, acrylic.x, acrylic.y, acrylic.w, acrylic.h, 30);
+  ctx.fillStyle = "#fffdf3bd";
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = "#fffdf8";
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  rounded(ctx, acrylic.x + 8, acrylic.y + 8, acrylic.w - 16, acrylic.h - 16, 24);
+  ctx.strokeStyle = "#a4947e";
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  material(ctx, "charm_clasp", 228, 393, 110, 343);
+  drawCharmPortrait(ctx, member, 136, 729, 291);
+  ink(ctx, memberName(member, 0), 282, 1059, { face: SERIF, size: 27, align: "center", max: 278 });
+  ctx.save();
+  ctx.shadowColor = "#4b3c3134";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 10;
+  ctx.fillStyle = "#f2e2c8";
+  ctx.fillRect(496, 515, 451, 560);
+  ctx.restore();
+  paper(ctx, "tex_cotton", "#f7ead2", 496, 515, 451, 560);
+  border(ctx, 509, 528, 425, 534, "#aa5a486e");
+  ink(ctx, "上上签 / " + indexLabel(sign), 537, 594, { face: MONO, size: 24, spacing: 2, color: "#a33a2f" });
+  ink(ctx, "今日追星上上签", 537, 668, { face: HAND, size: 46, color: "#413025", max: 375 });
+  rule(ctx, 537, 718, 904, 718, "#a24737", 2);
+  const message = Array.from(FORTUNES[sign]);
+  for (let i = 0; i < message.length; i += 9) {
+    ink(ctx, message.slice(i, i + 9).join(""), 539, 792 + (i / 9) * 58, { face: HAND, size: 37, color: "#513e30", max: 368 });
+  }
+  material(ctx, "stamp_round", 819, 938, 95, 95, -12);
+  ink(ctx, "上上", 866, 988, { face: HAND, align: "center", size: 23, color: "#a33a2f" });
+  rule(ctx, 91, 1244, 989, 1244, "#8b7059", 1.5);
+  rule(ctx, 91, 1244, 214, 1244, data.accent, 3);
+  ink(ctx, "成团纪念 / 2026", 93, 1306, { face: MONO, size: 22, spacing: 2, color: "#6b5545" });
+  return canvas;
+}
+async function exportFortune() {
+  const item = $("saveFortune"), data = snapshot(), sign = state.fortune;
+  if (sign < 0 || item.disabled) return;
+  item.disabled = true;
+  try {
+    await materialsReady;
+    await downloadCanvas(saveFortuneArtwork(data, sign), exportName(data.name, "上上签" + indexLabel(sign)));
+    $("fortuneStatus").textContent = "3:4 挂件纪念图已生成";
+  } catch {
+    $("fortuneStatus").textContent = "挂件纪念图生成失败，请重试。";
+  } finally {
+    item.disabled = false;
+  }
+}
+
+
+function themePreview(item, id, theme) {
+  item.dataset.theme = id;
+  item.innerHTML = '<span class="swatch">' + icon(id) + '</span><span><strong>' + theme.title + '</strong><small>' + theme.detail + '</small></span>';
+  const swatch = item.firstElementChild;
+  swatch.style.setProperty("--tone", theme.color);
+  swatch.style.color = theme.iconColor;
+  if (materials[theme.texture]) swatch.style.backgroundImage = "url(" + materials[theme.texture] + ")";
+}
+function buildControls() {
+  for (const [id, theme] of Object.entries(THEMES)) {
+    const item = button("", "choice", () => {
+      state.theme = id;
+      updateChoices();
+      renderStage();
+      motion($("stage"), { opacity: [.78, 1] }, 190);
+    });
+    themePreview(item, id, theme);
+    $("themeChoices").append(item);
+  }
+  for (const [index, [name, color]] of ACCENTS.entries()) {
+    const item = button("", "color", () => {
+      state.accent = index;
+      updateChoices();
+      renderStage();
+      motion(item.firstElementChild, { scale: [.8, 1], ease: "outBack" }, 165);
+    });
+    item.dataset.accent = index;
+    item.title = name;
+    item.setAttribute("aria-label", name);
+    item.style.setProperty("--tone", color);
+    item.append(document.createElement("b"));
+    $("palette").append(item);
+  }
+  for (const count of [3, 5, 7, 9]) {
+    const item = button(count + " 人", "chip", () => {
+      state.size = count;
+      state.selected = Math.min(state.selected, count - 1);
+      state.lastStageMember = null;
+      updateChoices();
+      refreshEditor();
+      renderStage();
+      motion($("stageCards"), { opacity: [.68, 1] }, 180);
+    });
+    item.dataset.size = count;
+    $("sizes").append(item);
+  }
+}
+function liveText(id, update) {
+  const input = $(id);
+  const handle = event => {
+    if (event.isComposing) return;
+    update?.(sanitize(input));
+    queueStage();
+  };
+  input.addEventListener("input", handle);
+  input.addEventListener("compositionend", handle);
+}
+function boot() {
+  buildControls();
+  for (const id of ["groupName", "edition", "dedication"]) liveText(id);
+  liveText("memberName", value => {
+    state.members[state.selected].name = value;
+    updateSelection();
+  });
+  liveText("memberRole", value => { state.members[state.selected].role = value; });
+  let uploadTarget = null;
+  $("upload").onclick = () => {
+    uploadTarget = state.members[state.selected];
+    $("portraitFile").click();
+  };
+  $("portraitFile").onchange = event => {
+    const file = event.target.files[0], member = uploadTarget || state.members[state.selected];
+    event.target.value = "";
+    uploadTarget = null;
+    if (file) void uploadPortrait(file, member);
+  };
+  $("removePhoto").onclick = () => {
+    const member = state.members[state.selected];
+    member.revision++;
+    member.photo = null;
+    member.sample = null;
+    refreshEditor();
+    renderStage();
+  };
+  $("makeCenter").onclick = () => {
+    const member = state.members[state.selected];
+    moveMember(0);
+    status(memberName(member, 0) + " 已空降 C 位");
+  };
+  $("moveLeft").onclick = () => moveMember(state.selected - 1);
+  $("moveRight").onclick = () => moveMember(state.selected + 1);
+  $("reveal").onclick = reveal;
+  $("mobileReveal").onclick = reveal;
+  $("showFortune").onclick = openFortune;
+  $("reroll").onclick = turnFortune;
+  $("charmRig").onclick = swingCharm;
+  $("saveFortune").onclick = exportFortune;
+  $("unlock").onclick = () => openKeyDialog();
+  $("keyForm").onsubmit = redeem;
+  $("keyDialog").addEventListener("close", () => { state.pendingExport = null; });
+  for (const item of all("[data-export]")) item.onclick = () => exportImage(item.dataset.export);
+  for (const item of all("[data-close]")) item.onclick = () => item.closest("dialog").close();
+  if (materials.tex_holo) $("pack").style.backgroundImage = "url(" + materials.tex_holo + ")";
+  if (materials.tex_cotton) $("slip").style.backgroundImage = "url(" + materials.tex_cotton + ")";
+  if (materials.charm_clasp) $("clasp").src = materials.charm_clasp;
+  else $("clasp").hidden = true;
+  wirePack();
+  unlockLabel();
+  updateChoices();
+  refreshEditor();
+  renderStage();
+  void materialsReady.then(loaded => {
+    renderStage();
+    if (loaded.some(ok => !ok)) status("有离线材质未载入，请核对 assets 目录。");
+  });
+}
+boot();
 </script>
 </body>
 </html>
